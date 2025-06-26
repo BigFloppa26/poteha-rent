@@ -46,3 +46,13 @@ springdoc:
     path: /docs/swagger-ui
   api-docs:
     path: /docs/openapi.json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.request]": true

@@ -39,7 +39,7 @@ public class SecurityConfiguration {
         http.csrf(AbstractHttpConfigurer::disable);
         //
         http.authorizeHttpRequests(request -> request
-                .requestMatchers("/login", "/docs/**").permitAll()
+                .requestMatchers("/login", "/docs/**", "/actuator/**").permitAll()
                 .anyRequest().authenticated()
         );
         //
