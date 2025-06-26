@@ -11,11 +11,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AuthRepository extends JpaRepository<Auth, UUID> {
+    @Query("select a from Auth a join fetch a.user where a.jti = :jti and a.user.id = :userId")
+    Optional<Auth> findByJtiAndUserId(String jti, UUID userId);
+
     @Query("select a from Auth a join fetch a.user u where u.id = :userId")
     Page<Auth> findByUserId(UUID userId, Pageable page);
-
-    @Query("select a from Auth a join fetch a.user where a.jti = :jti")
-    Optional<Auth> findByJti(String jti);
 
     @Modifying
     @Query("delete from Auth a where a.jti = :jti")

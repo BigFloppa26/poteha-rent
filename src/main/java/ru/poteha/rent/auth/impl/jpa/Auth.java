@@ -21,7 +21,7 @@ public class Auth {
     private String jti;
 
     @Version
-    private Instant lastUse;
+    private LocalDateTime lastUse;
     @CreationTimestamp
     private LocalDateTime created;
 

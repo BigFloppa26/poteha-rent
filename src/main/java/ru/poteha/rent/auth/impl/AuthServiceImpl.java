@@ -60,7 +60,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthToken updateAccessToken(Auth auth, AuthRefresh request) {
-        auth.setLastUse(Instant.now());
+        if (!auth.getId().toString().equals(request.getRefreshToken()))
+            throw new AuthenticationServiceException("Invalid refresh token");
+        auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
     }
@@ -143,7 +145,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     Authentication createAuthentication(String bearerToken) {
-        return authMapper.toAuthentication(authRepository::findByJti, () -> {
+        return authMapper.toAuthentication(authRepository::findByJtiAndUserId, () -> {
             try {
                 var signed = SignedJWT.parse(bearerToken);
                 if (!signed.verify(rsassaVerifier))
@@ -156,9 +158,9 @@ public class AuthServiceImpl implements AuthService {
     }
 
     AuthToken createToken(Auth auth) {
-        var exp = new Date(auth.getLastUse().plus(expires).toEpochMilli());
-        return authMapper.toAuthToken(auth, exp.getTime(), () -> {
-            var jwt = authMapper.toSignedJWT(auth, exp);
+        var current = new Date(Instant.now().plus(expires).toEpochMilli());
+        return authMapper.toAuthToken(auth, current.getTime(), () -> {
+            var jwt = authMapper.toSignedJWT(auth, current);
             try {
                 jwt.sign(jwssigner);
             } catch (JOSEException e) {

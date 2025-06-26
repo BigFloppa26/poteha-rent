@@ -17,11 +17,10 @@ import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.user.impl.jpa.User;
 
-import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 @Slf4j
@@ -62,7 +61,7 @@ class AuthMappers implements AuthMapper {
     JWTClaimsSet toClaims(Auth auth, Date expires) {
         return new JWTClaimsSet.Builder()
                 .audience(auth.getUser().getAuthorities().stream().map(Enum::name).toList())
-                .issueTime(new Date(auth.getLastUse().toEpochMilli()))
+//                .issueTime(new Date(auth.getLastUse().toEpochMilli()))
                 .subject(auth.getUser().getId().toString())
                 .expirationTime(expires)
                 .jwtID(auth.getJti())
@@ -76,13 +75,13 @@ class AuthMappers implements AuthMapper {
         );
     }
 
-    Authentication toAuthentication(Function<String, Optional<Auth>> function, Supplier<JWTClaimsSet> claims) {
-        return toAuthentication(function, claims.get());
+    Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, Supplier<JWTClaimsSet> c) {
+        return toAuthentication(function, c.get());
     }
 
-    Authentication toAuthentication(Function<String, Optional<Auth>> function, JWTClaimsSet c) {
+    Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, JWTClaimsSet c) {
         var auth = new UsernamePasswordAuthenticationToken(c.getSubject(), c.getJWTID(), AuthorityUtils.createAuthorityList(c.getAudience()));
-        auth.setDetails((Supplier<Auth>) () -> function.apply(c.getJWTID()).orElseThrow());
+        auth.setDetails((Supplier<Auth>) () -> function.apply(c.getJWTID(), UUID.fromString(c.getSubject())).orElseThrow());
         return auth;
     }
 
