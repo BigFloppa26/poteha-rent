@@ -18,6 +18,11 @@ spring:
     oauth2:
       client:
         registration:
+          google:
+            client-id: ${OAUTH2_GOOGLE_CLIENT_ID}
+            client-secret: ${OAUTH2_GOOGLE_CLIENT_SECRET}
+            scope: [ email, profile ]
+            redirect-uri: ${server.url}/login/oauth2/code/google
           yandex:
             client-id: ${OAUTH2_YANDEX_CLIENT_ID}
             client-secret: ${OAUTH2_YANDEX_CLIENT_SECRET}
@@ -25,6 +30,8 @@ spring:
             provider: yandex
             authorizationGrantType: authorization_code
         provider:
+          google:
+              user-name-attribute: email
           yandex:
             authorization-uri: https://oauth.yandex.ru/authorize?response_type=code
             token-uri: https://oauth.yandex.ru/authorize?response_type=code
