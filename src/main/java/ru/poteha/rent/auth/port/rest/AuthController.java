@@ -1,7 +1,5 @@
 package ru.poteha.rent.auth.port.rest;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +15,7 @@ import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.context.web.CurrentAuth;
+import ru.poteha.rent.context.web.annotation.ApiOperation;
 
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -29,14 +28,21 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @GetMapping
-    @Operation(summary = "Список", tags = "Авторизация", security = @SecurityRequirement(name = "auth"))
+    @ApiOperation(
+            method = RequestMethod.GET,
+            description = "Список",
+            tags = "Авторизация"
+    )
     PagedModel<AuthShort> search(@AuthenticationPrincipal String userId, @ParameterObject Pageable page) {
         return new PagedModel<>(authService.searchBy(UUID.fromString(userId), page));
     }
 
-    @PostMapping("/refresh")
-    @Operation(summary = "Перевыпуск access-token", tags = "Авторизация", security = @SecurityRequirement(name = "auth"))
+    @ApiOperation(
+            path = "/refresh",
+            method = RequestMethod.POST,
+            description = "Перевыпуск access-token",
+            tags = "Авторизация"
+    )
     AuthToken refresh(@CurrentAuth Authentication auth, @RequestBody @Valid AuthRefresh request) {
         var currentAuth = (Auth) ((Supplier<?>) auth.getDetails()).get();
         return authService.updateAccessToken(currentAuth, request);

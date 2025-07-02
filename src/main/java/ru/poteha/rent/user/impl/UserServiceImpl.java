@@ -13,6 +13,8 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
+import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
@@ -28,7 +30,6 @@ import java.util.function.Function;
 
 @Slf4j
 @Service
-@Transactional
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService, UserDetailsService {
     private final UserRepository userRepository;
@@ -48,14 +49,21 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public UserDetail getById(UUID id) {
-        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow();
+        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow(EntityNotFoundException::new);
     }
 
     @Override
+    @Transactional
     public UUID importOAuth2(OAuth2User oAuth2User) {
         var user = userRepository.findByUsername(oAuth2User.getName()).orElseGet(User::new);
         userMapper.update(user, oAuth2User, true);
         return userRepository.saveAndFlush(user).getId();
+    }
+
+    @Override
+    public void validatePassword(User user, String password) {
+        if (!user.getPassword().equals(password))
+            throw new IllegalArgumentException("Wrong password");
     }
 
     @Override

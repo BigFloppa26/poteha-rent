@@ -36,6 +36,7 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthService authService) throws Exception {
         http.addFilterBefore(authService::jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http.cors(AbstractHttpConfigurer::disable);
         http.csrf(AbstractHttpConfigurer::disable);
         //
         http.authorizeHttpRequests(request -> request

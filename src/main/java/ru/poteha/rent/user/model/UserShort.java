@@ -9,5 +9,6 @@ import java.util.UUID;
 @Getter
 public class UserShort {
     protected UUID id;
+    protected String username;
     protected String firstName;
 }
