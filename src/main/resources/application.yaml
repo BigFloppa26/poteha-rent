@@ -37,7 +37,6 @@ spring:
             token-uri: https://oauth.yandex.ru/authorize?response_type=code
             user-name-attribute: email
 
-
     jwt:
       expires: 24h
       private: rsa/private.pem

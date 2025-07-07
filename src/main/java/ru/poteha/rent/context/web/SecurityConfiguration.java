@@ -16,10 +16,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import ru.poteha.rent.auth.AuthService;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.util.List;
 
 @Slf4j
 @Configuration
@@ -34,8 +37,11 @@ import java.security.interfaces.RSAPublicKey;
 public class SecurityConfiguration {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, AuthService authService) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            AuthService authService,
+                                            UrlBasedCorsConfigurationSource corsSource) throws Exception {
         http.addFilterBefore(authService::jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http.cors(it -> it.configurationSource(corsSource));
         http.csrf(AbstractHttpConfigurer::disable);
         //
         http.authorizeHttpRequests(request -> request
@@ -76,6 +82,20 @@ public class SecurityConfiguration {
     @Bean
     JWSSigner jwssigner(@Value("${spring.security.jwt.private}") RSAPrivateKey privateKey) {
         return new RSASSASigner(privateKey);
+    }
+
+    @Bean
+    UrlBasedCorsConfigurationSource corsConfiguration() {
+        var cors = new CorsConfiguration();
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        cors.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
+        cors.setAllowedOrigins(List.of("http://localhost:3000"));
+        cors.setAllowedHeaders(List.of("*"));
+        cors.setAllowCredentials(true);
+
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors);
+        return source;
     }
 
 }
