@@ -1,5 +1,7 @@
 package ru.poteha.rent.confirm.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,17 @@ public class ConfirmServiceImpl implements ConfirmService {
     private final FeatureRepository featureRepository;
     private final ConfirmRepository confirmRepository;
     private final ConfirmMappers confirmMapper;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public <T> T getPayload(UUID id, Class<T> cls) {
+        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        if (!confirm.isConfirmed())
+            throw new EntityNotFoundException("Confirm does not exist");
+        var payload = objectMapper.convertValue(confirm.getPayload(), cls);
+        confirmRepository.delete(confirm);
+        return payload;
+    }
 
     @Override
     public ConfirmShort consume(ConfirmCode model) {
@@ -47,13 +60,15 @@ public class ConfirmServiceImpl implements ConfirmService {
     }
 
     ConfirmShort generateAndSend(boolean feature, ConfirmCreate model) {
-        var code = "1111";
-        var confirm = confirmMapper.fromCreate(model, code);
+        var confirm = confirmMapper.fromCreate(model, true);
+        confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
+        confirm.setCode("1111");
         if (feature) {
-            var notification = notificationService.send(confirmMapper.toNotification(model, code));
+            confirmMapper.enrichNotification(model.getNotification(), confirm);
+            var notification = notificationService.send(model.getNotification());
             confirmMapper.setNotification(confirm, notification.getId());
         }
-        return confirmMapper.toShort(confirmRepository.save(confirm), feature);
+        return confirmMapper.toShort(confirmRepository.save(confirm));
     }
 
 

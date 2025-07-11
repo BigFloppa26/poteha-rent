@@ -3,8 +3,8 @@ package ru.poteha.rent.user;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.oauth2.core.user.OAuth2User;
-import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.UserDetail;
+import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
 import ru.poteha.rent.user.model.UserShort;
 
@@ -17,5 +17,5 @@ public interface UserService {
 
     UUID importOAuth2(OAuth2User oAuth2User);
 
-    void validatePassword(User user, String password);
+    void changePassword(UUID userId, ChangePassword model);
 }

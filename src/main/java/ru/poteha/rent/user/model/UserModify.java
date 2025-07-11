@@ -12,8 +12,6 @@ public class UserModify {
     @Getter
     public static class ChangePassword {
         @NotBlank
-        private String oldPassword;
-        @NotBlank
         private String newPassword;
     }
 

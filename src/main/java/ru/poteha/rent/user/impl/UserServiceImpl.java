@@ -13,13 +13,12 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
-import ru.poteha.rent.confirm.ConfirmService;
-import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.impl.jpa.User_;
 import ru.poteha.rent.user.model.UserDetail;
+import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
 import ru.poteha.rent.user.model.UserShort;
 
@@ -61,9 +60,10 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void validatePassword(User user, String password) {
-        if (!user.getPassword().equals(password))
-            throw new IllegalArgumentException("Wrong password");
+    public void changePassword(UUID userId, ChangePassword model) {
+        var user = userRepository.findById(userId).orElseThrow(EntityNotFoundException::new);
+        user.setPassword(model.getNewPassword());
+        userRepository.save(user);
     }
 
     @Override

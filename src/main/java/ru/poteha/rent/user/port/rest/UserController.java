@@ -1,19 +1,30 @@
 package ru.poteha.rent.user.port.rest;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ru.poteha.rent.auth.impl.jpa.Auth;
+import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.confirm.model.ConfirmCreate;
+import ru.poteha.rent.confirm.model.ConfirmShort;
+import ru.poteha.rent.context.web.CurrentAuth;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.notification.model.NotificationCreate;
+import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.model.UserDetail;
+import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
 import ru.poteha.rent.user.model.UserShort;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Slf4j
 @RestController
@@ -21,6 +32,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
 
+    private final ConfirmService confirmService;
     private final UserService userService;
 
     @ApiOperation(
@@ -53,4 +65,42 @@ public class UserController {
     UserDetail userInfo(@AuthenticationPrincipal String userId) {
         return userService.getById(UUID.fromString(userId));
     }
+
+    //
+    //
+    //
+    @ApiOperation(
+            path = "/{id}/password",
+            method = RequestMethod.PUT,
+            description = "Установить/сменить пароль",
+            tags = {"Пользователи", "Админка: Пользователи"}
+    )
+    ConfirmShort changePassword(@PathVariable UUID id,
+                                @CurrentAuth Authentication auth,
+                                @RequestBody @Valid ChangePassword request) {
+        var user = ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
+
+        return confirmService.generateAndSend("CHANGE_PASSWORD", () -> {
+            var confirm = new ConfirmCreate("/user/%s/password".formatted(id), request);
+            confirm.setNotification(NotificationCreate.builder()
+                    .recipient(user.getUsername())
+                    .type(NotificationType.EMAIL)
+                    .template("pwdChange.ftl")
+                    .header("Смена пароля")
+                    .build());
+            return confirm;
+        });
+    }
+
+    @ApiOperation(
+            path = "/{id}/password",
+            method = RequestMethod.GET,
+            description = "Подтвержение: Установить/сменить пароль",
+            tags = "Пользователи"
+    )
+    void postChangePassword(@PathVariable UUID id, @RequestParam UUID confirmId) {
+        var changePassword = confirmService.getPayload(confirmId, ChangePassword.class);
+        userService.changePassword(id, changePassword);
+    }
+
 }
