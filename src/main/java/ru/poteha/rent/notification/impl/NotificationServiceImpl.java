@@ -2,12 +2,16 @@ package ru.poteha.rent.notification.impl;
 
 import freemarker.template.Configuration;
 import freemarker.template.TemplateException;
+import jakarta.mail.MessagingException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import ru.poteha.rent.notification.NotificationRepository;
@@ -23,12 +27,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
+
+    private final JavaMailSender mailSender;
+
     private final NotificationRepository notificationRepository;
     private final NotificationMappers notificationMapper;
     private final Configuration ftlFactory;
@@ -54,16 +60,37 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public NotificationShort send(NotificationCreate model) {
-        var notification = notificationRepository.save(notificationMapper.fromCreate(model, this::render));
-        switch (notification.getType()) {
-            case EMAIL -> sendEmail(notification);
+        var notification = notificationMapper.fromCreate(model, this::render);
+        try {
+            switch (notification.getType()) {
+                case EMAIL -> sendEmail(notification);
+            }
+        } catch (Exception e) {
+            log.error("Ошибка при оправке - {}", e.getLocalizedMessage());
+            notification.setStatus(NotificationStatus.ERROR);
         }
-        return notificationMapper.toShort(notification);
+        return notificationMapper.toShort(notificationRepository.save(notification));
     }
 
-    void sendEmail(Notification notification) {
-        log.debug("Sending email notification {}", notification.getRecipient());
+    //
+    //  Провайдеры
+    //
+
+    void sendEmail(Notification notification) throws MessagingException {
+        var message = mailSender.createMimeMessage();
+
+        var helper = new MimeMessageHelper(message, true, "UTF-8");
+        helper.setFrom(((JavaMailSenderImpl) mailSender).getUsername());
+        helper.setTo(notification.getRecipient());
+        helper.setSubject(notification.getHeader());
+        helper.setText(notification.getBody(), true);
+
+        mailSender.send(message);
     }
+
+    //
+    //  Уитилитарные методы
+    //
 
     String render(String template, Map<String, Object> attributes) {
         try (var sw = new StringWriter()) {
