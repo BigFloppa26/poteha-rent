@@ -99,7 +99,7 @@ public class UserController {
             description = "Подтвержение: Установить/сменить пароль",
             tags = "Пользователи"
     )
-    void postChangePassword(@PathVariable UUID id, @RequestParam UUID confirmId) {
+    void changePasswordConfirm(@PathVariable UUID id, @RequestParam UUID confirmId) {
         var changePassword = confirmService.getPayload(confirmId, ChangePassword.class);
         userService.changePassword(id, changePassword);
     }
@@ -136,7 +136,7 @@ public class UserController {
             tags = "Пользователи",
             authorize = "permitAll()"
     )
-    void postCreateUser(@RequestParam UUID confirmId) {
+    void createUserConfirm(@RequestParam UUID confirmId) {
         var createUser = confirmService.getPayload(confirmId, UserCreate.class);
         userService.create(createUser);
     }
