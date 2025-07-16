@@ -18,6 +18,7 @@ import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.notification.model.NotificationCreate;
 import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
+import ru.poteha.rent.user.model.UserCreate;
 import ru.poteha.rent.user.model.UserDetail;
 import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
@@ -101,6 +102,43 @@ public class UserController {
     void postChangePassword(@PathVariable UUID id, @RequestParam UUID confirmId) {
         var changePassword = confirmService.getPayload(confirmId, ChangePassword.class);
         userService.changePassword(id, changePassword);
+    }
+
+    //
+    //
+    //
+    @ApiOperation(
+            path = "/create",
+            method = RequestMethod.POST,
+            description = "Создание/Регистрация пользователя",
+            tags = "Пользователи",
+            authorize = "permitAll()"
+    )
+    ConfirmShort createUser(@RequestBody @Valid UserCreate request) {
+        userService.createVerify(request);
+
+        return confirmService.generateAndSend("USER_CREATED", () -> {
+            var confirm = new ConfirmCreate("/user/create", request);
+            confirm.setNotification(NotificationCreate.builder()
+                    .recipient(request.getEmail())
+                    .type(NotificationType.EMAIL)
+                    .template("userCreate.ftl")
+                    .header("Регистрация")
+                    .build());
+            return confirm;
+        });
+    }
+
+    @ApiOperation(
+            path = "/create",
+            method = RequestMethod.GET,
+            description = "Подтвержение: Создание/Регистрация пользователя",
+            tags = "Пользователи",
+            authorize = "permitAll()"
+    )
+    void postCreateUser(@RequestParam UUID confirmId) {
+        var createUser = confirmService.getPayload(confirmId, UserCreate.class);
+        userService.create(createUser);
     }
 
 }

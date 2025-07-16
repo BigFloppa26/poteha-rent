@@ -17,6 +17,7 @@ import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.impl.jpa.User_;
+import ru.poteha.rent.user.model.UserCreate;
 import ru.poteha.rent.user.model.UserDetail;
 import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
@@ -33,6 +34,19 @@ import java.util.function.Function;
 public class UserServiceImpl implements UserService, UserDetailsService {
     private final UserRepository userRepository;
     private final UserMappers userMapper;
+
+    @Override
+    public void createVerify(UserCreate model) {
+        if (userRepository.existsByUsername(model.getEmail()))
+            throw new IllegalArgumentException("Email address already in use");
+    }
+
+    @Override
+    @Transactional
+    public void create(UserCreate model) {
+        createVerify(model);
+        userRepository.save(userMapper.fromCreate(model));
+    }
 
     @Override
     public Page<UserShort> searchBy(UserSearch search, UUID userId, Pageable page) {

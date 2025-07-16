@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import ru.poteha.rent.user.UserMapper;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.Role;
+import ru.poteha.rent.user.model.UserCreate;
 import ru.poteha.rent.user.model.UserDetail;
 import ru.poteha.rent.user.model.UserShort;
 
@@ -16,6 +17,15 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 class UserMappers implements UserMapper {
+
+    User fromCreate(UserCreate userCreate) {
+        var user = new User();
+        user.setAuthorities(List.of(Role.RENTER));
+        user.setPassword(userCreate.getPassword());
+        user.setUsername(userCreate.getEmail());
+        user.setEnabled(true);
+        return user;
+    }
 
     void update(User user, OAuth2User oAuth2User, boolean enabled) {
         user.setUsername(oAuth2User.getName());

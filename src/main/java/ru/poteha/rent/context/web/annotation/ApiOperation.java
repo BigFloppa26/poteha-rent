@@ -3,6 +3,7 @@ package ru.poteha.rent.context.web.annotation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.core.annotation.AliasFor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -11,6 +12,7 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @RequestMapping
+@PreAuthorize("({authorize})")
 @Operation(security = @SecurityRequirement(name = "auth"))
 public @interface ApiOperation {
     @AliasFor(attribute = "name", annotation = RequestMapping.class)
@@ -43,5 +45,5 @@ public @interface ApiOperation {
     @AliasFor(attribute = "tags", annotation = Operation.class)
     String[] tags() default {};
 
-    String authorize() default "permitAll()";
+    String authorize() default "isAuthenticated()";
 }
