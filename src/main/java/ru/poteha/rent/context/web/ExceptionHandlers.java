@@ -12,6 +12,7 @@ import ru.poteha.rent.context.web.annotation.exceptions.ErrorMessage;
 import ru.poteha.rent.context.web.annotation.exceptions.confirm.ConfirmationCodeExpiredException;
 import ru.poteha.rent.context.web.annotation.exceptions.confirm.IncorrectCodeException;
 import ru.poteha.rent.context.web.annotation.exceptions.confirm.TooManyAttemptsException;
+import ru.poteha.rent.user.impl.jpa.User;
 
 import java.util.function.Supplier;
 
@@ -22,11 +23,9 @@ public class ExceptionHandlers {
 
     @ExceptionHandler(ConfirmationCodeExpiredException.class)
     public ResponseEntity<ErrorMessage> handleConfirmationCodeExpiredException() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        var user = ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
         var errorMessage = ErrorMessage.builder()
                 .message("Введённый код просрочен")
-                .redirectUrl("/user/%s/password".formatted(user.getId()))
+                .redirectUrl("/user/%s/password".formatted(getUser().getId()))
                 .build();
         return new ResponseEntity<>(errorMessage, HttpStatus.BAD_REQUEST);
     }
@@ -42,12 +41,15 @@ public class ExceptionHandlers {
 
     @ExceptionHandler(TooManyAttemptsException.class)
     public ResponseEntity<ErrorMessage> handleTooManyAttemptsException() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        var user = ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
         var errorMessage = ErrorMessage.builder()
                 .message("Превышено число попыток")
-                .redirectUrl("/user/%s/password".formatted(user.getId()))
+                .redirectUrl("/user/%s/password".formatted(getUser().getId()))
                 .build();
         return new ResponseEntity<>(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    private User getUser() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
     }
 }
