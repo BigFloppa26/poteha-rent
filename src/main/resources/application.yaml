@@ -42,6 +42,10 @@ spring:
       private: rsa/private.pem
       public: rsa/public.pem
 
+  confirm:
+    expires: 10m
+    attempts: 3
+
   main:
     banner-mode: off
   mvc:

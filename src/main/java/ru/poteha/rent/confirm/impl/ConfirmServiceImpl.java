@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.ConfirmService;
@@ -14,6 +15,8 @@ import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.itemstatic.feature.FeatureRepository;
 import ru.poteha.rent.notification.NotificationService;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -26,6 +29,11 @@ public class ConfirmServiceImpl implements ConfirmService {
     private final ConfirmRepository confirmRepository;
     private final ConfirmMappers confirmMapper;
     private final ObjectMapper objectMapper;
+
+    @Value("${spring.confirm.expires}")
+    protected Duration expires;
+    @Value("${spring.confirm.attempts}")
+    protected int attempts;
 
     @Override
     public <T> T getPayload(UUID id, Class<T> cls) {
@@ -45,8 +53,18 @@ public class ConfirmServiceImpl implements ConfirmService {
     @Override
     public ConfirmShort consume(UUID id, String code) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        confirm.setConfirmed(false);
-        return confirmMapper.toShort(confirm);
+        if (confirm.getModified().plus(expires).isAfter(LocalDateTime.now())) {
+            throw new RuntimeException("Confirm expired");
+        }
+        if (!confirm.getCode().equals(code)) {
+            if (confirm.getAttempts() <= 0) {
+                throw new RuntimeException("Confirm attempts exceeded");
+            }
+            confirm.setAttempts((confirm.getAttempts() - 1));
+        } else {
+            confirm.setConfirmed(true);
+        }
+        return confirmMapper.toShort(confirmRepository.save(confirm));
     }
 
     @Override
@@ -60,8 +78,9 @@ public class ConfirmServiceImpl implements ConfirmService {
     }
 
     ConfirmShort generateAndSend(boolean feature, ConfirmCreate model) {
-        var confirm = confirmMapper.fromCreate(model, true);
+        var confirm = confirmMapper.fromCreate(model, !feature);
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
+        confirm.setAttempts(attempts);
         confirm.setCode("1111");
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
@@ -70,6 +89,4 @@ public class ConfirmServiceImpl implements ConfirmService {
         }
         return confirmMapper.toShort(confirmRepository.save(confirm));
     }
-
-
 }
