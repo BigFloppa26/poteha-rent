@@ -12,12 +12,16 @@ import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
+import ru.poteha.rent.context.web.annotation.exceptions.confirm.ConfirmationCodeExpiredException;
+import ru.poteha.rent.context.web.annotation.exceptions.confirm.IncorrectCodeException;
+import ru.poteha.rent.context.web.annotation.exceptions.confirm.TooManyAttemptsException;
 import ru.poteha.rent.itemstatic.feature.FeatureRepository;
 import ru.poteha.rent.notification.NotificationService;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 @Slf4j
@@ -53,14 +57,16 @@ public class ConfirmServiceImpl implements ConfirmService {
     @Override
     public ConfirmShort consume(UUID id, String code) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        if (confirm.getModified().plus(expires).isAfter(LocalDateTime.now())) {
-            throw new RuntimeException("Confirm expired");
+        if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now())) {
+            throw new ConfirmationCodeExpiredException();
         }
         if (!confirm.getCode().equals(code)) {
             if (confirm.getAttempts() <= 0) {
-                throw new RuntimeException("Confirm attempts exceeded");
+                throw new TooManyAttemptsException();
             }
             confirm.setAttempts((confirm.getAttempts() - 1));
+            confirmRepository.save(confirm);
+            throw new IncorrectCodeException();
         } else {
             confirm.setConfirmed(true);
         }
@@ -81,7 +87,7 @@ public class ConfirmServiceImpl implements ConfirmService {
         var confirm = confirmMapper.fromCreate(model, !feature);
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
         confirm.setAttempts(attempts);
-        confirm.setCode("1111");
+        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
             var notification = notificationService.send(model.getNotification());

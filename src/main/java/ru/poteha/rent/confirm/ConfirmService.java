@@ -1,5 +1,6 @@
 package ru.poteha.rent.confirm;
 
+import org.springframework.security.core.Authentication;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
