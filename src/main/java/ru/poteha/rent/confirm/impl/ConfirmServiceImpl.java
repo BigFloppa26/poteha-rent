@@ -57,7 +57,7 @@ public class ConfirmServiceImpl implements ConfirmService {
     @Override
     public ConfirmShort consume(UUID id, String code) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        if (confirm.getModified().plus(expires).isAfter(LocalDateTime.now())) {
+        if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now())) {
             throw new ConfirmationCodeExpiredException();
         }
         if (!confirm.getCode().equals(code)) {
