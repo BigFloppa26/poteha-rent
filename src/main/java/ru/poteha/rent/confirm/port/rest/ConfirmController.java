@@ -3,13 +3,20 @@ package ru.poteha.rent.confirm.port.rest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCode;
+import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
+import ru.poteha.rent.context.web.CurrentAuth;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.notification.model.NotificationCreate;
+import ru.poteha.rent.notification.model.NotificationType;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Slf4j
 @RestController
@@ -30,12 +37,22 @@ public class ConfirmController {
     }
 
     @ApiOperation(
-            value = "/{confirmId}",
-            method = RequestMethod.GET,
-            description = "Подтвердить: Проверка кода подтверждения",
+            value = "/resend",
+            method = RequestMethod.PUT,
+            description = "Отправить код повторно",
             tags = "Подтверждение"
     )
-    void consumeConfirm(@PathVariable UUID confirmId) {
-        confirmService.getPayload(confirmId, ConfirmCode.class);
+    void resend(@RequestParam UUID confirmId, @CurrentAuth Authentication auth) {
+        var user = ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
+        var confirm = new ConfirmCreate("/user/%s/password".formatted(user.getId()), confirmId);
+        confirmService.generateAndSend("CHANGE_PASSWORD", () -> {
+            confirm.setNotification(NotificationCreate.builder()
+                    .recipient(user.getUsername())
+                    .type(NotificationType.EMAIL)
+                    .template("pwdChange.ftl")
+                    .header("Смена пароля")
+                    .build());
+            return confirm;
+        });
     }
 }

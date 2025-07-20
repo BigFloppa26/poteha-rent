@@ -12,9 +12,6 @@ import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
-import ru.poteha.rent.context.web.annotation.exceptions.confirm.ConfirmationCodeExpiredException;
-import ru.poteha.rent.context.web.annotation.exceptions.confirm.IncorrectCodeException;
-import ru.poteha.rent.context.web.annotation.exceptions.confirm.TooManyAttemptsException;
 import ru.poteha.rent.itemstatic.feature.FeatureRepository;
 import ru.poteha.rent.notification.NotificationService;
 
@@ -58,15 +55,15 @@ public class ConfirmServiceImpl implements ConfirmService {
     public ConfirmShort consume(UUID id, String code) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
         if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now())) {
-            throw new ConfirmationCodeExpiredException();
+            throw new RuntimeException("Confirm expired");
         }
         if (!confirm.getCode().equals(code)) {
             if (confirm.getAttempts() <= 0) {
-                throw new TooManyAttemptsException();
+                throw new RuntimeException("Attempt count exceeded");
             }
             confirm.setAttempts((confirm.getAttempts() - 1));
             confirmRepository.save(confirm);
-            throw new IncorrectCodeException();
+            throw new RuntimeException("Illegal confirm code");
         } else {
             confirm.setConfirmed(true);
         }
