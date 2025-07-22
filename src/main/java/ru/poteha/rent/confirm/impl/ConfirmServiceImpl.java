@@ -14,6 +14,8 @@ import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.itemstatic.feature.FeatureRepository;
 import ru.poteha.rent.notification.NotificationService;
+import ru.poteha.rent.notification.model.NotificationCreate;
+
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -44,6 +46,25 @@ public class ConfirmServiceImpl implements ConfirmService {
         var payload = objectMapper.convertValue(confirm.getPayload(), cls);
         confirmRepository.delete(confirm);
         return payload;
+    }
+
+    @Override
+    public ConfirmShort resend(UUID id) {
+        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+
+        var confirmCreate = new ConfirmCreate(confirm.getUrl(), confirm.getPayload());
+        if (confirm.getAttempts() > 0) {
+            confirm.getNotification().setModified(LocalDateTime.now());
+            confirm.setAttempts(attempts);
+            confirmCreate.setNotification(NotificationCreate.builder()
+                    .type(confirm.getNotification().getType())
+                    .recipient(confirm.getNotification().getRecipient())
+                    .header(confirm.getNotification().getHeader())
+                    .template()
+                    .build());
+            confirmRepository.save(confirm);
+        }
+        return generateAndSend(true, confirmCreate);
     }
 
     @Override
