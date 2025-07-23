@@ -27,7 +27,6 @@ public class RegionController {
             tags = "Регионы"
     )
     PagedModel<RegionShort> searchRegion(@ParameterObject RegionSearch regionSearch, Pageable pageable) {
-        var regions = regionService.searchBy(regionSearch, pageable);
-        return new PagedModel<>(regions);
+        return new PagedModel<>(regionService.searchBy(regionSearch, pageable));
     }
 }

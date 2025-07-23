@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import ru.poteha.rent.itemstatic.region.RegionMapper;
 import ru.poteha.rent.itemstatic.region.RegionRepository;
 import ru.poteha.rent.itemstatic.region.RegionService;
@@ -26,7 +27,7 @@ public class RegionServiceImpl implements RegionService {
     public Page<RegionShort> searchBy(RegionSearch search, Pageable page) {
         return regionRepository.findAll((root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (search.getName() != null && !search.getName().isBlank()) {
+            if (StringUtils.hasText(search.getName())) {
                 predicates.add(
                         builder.like(
                                 builder.lower(root.get(Region_.NAME)),
