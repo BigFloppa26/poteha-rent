@@ -10,6 +10,8 @@ import java.util.function.Supplier;
 public interface ConfirmService {
     <T> T getPayload(UUID id, Class<T> cls);
 
+    ConfirmShort resend(UUID id);
+
     ConfirmShort consume(ConfirmCode model);
 
     ConfirmShort consume(UUID id, String code);

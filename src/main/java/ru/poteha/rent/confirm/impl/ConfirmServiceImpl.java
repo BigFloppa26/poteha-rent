@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.ConfirmService;
@@ -13,8 +14,13 @@ import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.itemstatic.feature.FeatureRepository;
 import ru.poteha.rent.notification.NotificationService;
+import ru.poteha.rent.notification.model.NotificationCreate;
 
+
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 @Slf4j
@@ -27,6 +33,11 @@ public class ConfirmServiceImpl implements ConfirmService {
     private final ConfirmMappers confirmMapper;
     private final ObjectMapper objectMapper;
 
+    @Value("${spring.confirm.expires}")
+    protected Duration expires;
+    @Value("${spring.confirm.attempts}")
+    protected int attempts;
+
     @Override
     public <T> T getPayload(UUID id, Class<T> cls) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
@@ -38,6 +49,25 @@ public class ConfirmServiceImpl implements ConfirmService {
     }
 
     @Override
+    public ConfirmShort resend(UUID id) {
+        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+
+        var confirmCreate = new ConfirmCreate(confirm.getUrl(), confirm.getPayload());
+        if (confirm.getAttempts() > 0) {
+            confirm.getNotification().setModified(LocalDateTime.now());
+            confirm.setAttempts(attempts);
+            confirmCreate.setNotification(NotificationCreate.builder()
+                    .type(confirm.getNotification().getType())
+                    .recipient(confirm.getNotification().getRecipient())
+                    .header(confirm.getNotification().getHeader())
+                    .template("pwdChange.ftl")
+                    .build());
+            confirmRepository.save(confirm);
+        }
+        return generateAndSend(true, confirmCreate);
+    }
+
+    @Override
     public ConfirmShort consume(ConfirmCode model) {
         return consume(model.getId(), model.getCode());
     }
@@ -45,8 +75,20 @@ public class ConfirmServiceImpl implements ConfirmService {
     @Override
     public ConfirmShort consume(UUID id, String code) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        confirm.setConfirmed(false);
-        return confirmMapper.toShort(confirm);
+        if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Confirm expired");
+        }
+        if (!confirm.getCode().equals(code)) {
+            if (confirm.getAttempts() <= 0) {
+                throw new RuntimeException("Attempt count exceeded");
+            }
+            confirm.setAttempts((confirm.getAttempts() - 1));
+            confirmRepository.save(confirm);
+            throw new RuntimeException("Illegal confirm code");
+        } else {
+            confirm.setConfirmed(true);
+        }
+        return confirmMapper.toShort(confirmRepository.save(confirm));
     }
 
     @Override
@@ -60,9 +102,10 @@ public class ConfirmServiceImpl implements ConfirmService {
     }
 
     ConfirmShort generateAndSend(boolean feature, ConfirmCreate model) {
-        var confirm = confirmMapper.fromCreate(model, true);
+        var confirm = confirmMapper.fromCreate(model, !feature);
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
-        confirm.setCode("1111");
+        confirm.setAttempts(attempts);
+        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
             var notification = notificationService.send(model.getNotification());
@@ -70,6 +113,4 @@ public class ConfirmServiceImpl implements ConfirmService {
         }
         return confirmMapper.toShort(confirmRepository.save(confirm));
     }
-
-
 }

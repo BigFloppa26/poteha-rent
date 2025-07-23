@@ -29,6 +29,7 @@ public class Confirm {
 
     private String url;
     private String code;
+    private int attempts;
     private boolean confirmed;
 
     @JdbcTypeCode(SqlTypes.JSON)
