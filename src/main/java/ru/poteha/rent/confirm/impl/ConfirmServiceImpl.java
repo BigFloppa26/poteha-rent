@@ -60,7 +60,7 @@ public class ConfirmServiceImpl implements ConfirmService {
                     .type(confirm.getNotification().getType())
                     .recipient(confirm.getNotification().getRecipient())
                     .header(confirm.getNotification().getHeader())
-                    .template()
+                    .template("pwdChange.ftl")
                     .build());
             confirmRepository.save(confirm);
         }
