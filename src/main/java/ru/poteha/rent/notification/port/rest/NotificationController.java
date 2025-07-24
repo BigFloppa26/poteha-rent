@@ -29,7 +29,7 @@ public class NotificationController {
             description = "Сформировать и отправить уведомление",
             tags = "Админка: Уведомление"
     )
-    NotificationShort send(@RequestBody @Valid @ParameterObject NotificationCreate request) {
+    NotificationShort send(@RequestBody @Valid NotificationCreate request) {
         return notificationService.send(request);
     }
 

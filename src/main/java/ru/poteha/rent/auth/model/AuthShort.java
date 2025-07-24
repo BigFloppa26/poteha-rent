@@ -1,7 +1,6 @@
 package ru.poteha.rent.auth.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jdk.jfr.Description;
 import lombok.Getter;
 import lombok.Setter;
 

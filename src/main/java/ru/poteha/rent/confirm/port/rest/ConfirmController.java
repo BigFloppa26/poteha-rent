@@ -29,7 +29,7 @@ public class ConfirmController {
             description = "Проверка кода подтверждения",
             tags = "Подтверждение"
     )
-    ConfirmShort consume(@RequestBody @Valid @ParameterObject ConfirmCode request) {
+    ConfirmShort consume(@RequestBody @Valid ConfirmCode request) {
         return confirmService.consume(request);
     }
 
