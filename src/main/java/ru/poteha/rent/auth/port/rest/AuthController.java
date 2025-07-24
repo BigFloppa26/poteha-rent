@@ -43,7 +43,7 @@ public class AuthController {
             description = "Перевыпуск access-token",
             tags = "Авторизация"
     )
-    AuthToken refresh(@CurrentAuth Authentication auth, @RequestBody @Valid AuthRefresh request) {
+    AuthToken refresh(@CurrentAuth Authentication auth, @RequestBody @Valid @ParameterObject AuthRefresh request) {
         var currentAuth = (Auth) ((Supplier<?>) auth.getDetails()).get();
         return authService.updateAccessToken(currentAuth, request);
     }
