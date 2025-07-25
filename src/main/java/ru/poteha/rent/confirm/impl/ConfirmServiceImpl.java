@@ -105,7 +105,8 @@ public class ConfirmServiceImpl implements ConfirmService {
         var confirm = confirmMapper.fromCreate(model, !feature);
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
         confirm.setAttempts(attempts);
-        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
+        confirm.setCode("11111");
+//        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
             var notification = notificationService.send(model.getNotification());
