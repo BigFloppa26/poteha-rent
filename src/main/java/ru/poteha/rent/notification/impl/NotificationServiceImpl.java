@@ -85,7 +85,7 @@ public class NotificationServiceImpl implements NotificationService {
         helper.setSubject(notification.getHeader());
         helper.setText(notification.getBody(), true);
 
-        mailSender.send(message);
+//        mailSender.send(message); TODO пока не работает
     }
 
     //
