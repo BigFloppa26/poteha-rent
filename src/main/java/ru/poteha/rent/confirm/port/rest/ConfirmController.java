@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.bytebuddy.asm.MemberSubstitution;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.confirm.ConfirmService;
@@ -27,7 +28,8 @@ public class ConfirmController {
             value = "/consume",
             method = RequestMethod.PUT,
             description = "Проверка кода подтверждения",
-            tags = "Подтверждение"
+            tags = "Подтверждение",
+            authorize = "permitAll()"
     )
     ConfirmShort consume(@RequestBody @Valid ConfirmCode request) {
         return confirmService.consume(request);
