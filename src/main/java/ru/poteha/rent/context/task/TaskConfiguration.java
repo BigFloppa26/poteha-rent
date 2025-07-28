@@ -25,6 +25,7 @@ public class TaskConfiguration implements AsyncConfigurer {
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
         return (throwable, method, objects) -> {
             log.error(throwable.getMessage(), throwable);
+            throw new RuntimeException("Асинхронная обработка завершена с ошибкой");
         };
     }
 }
