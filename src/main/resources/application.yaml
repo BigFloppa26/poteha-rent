@@ -13,7 +13,6 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
-
   security:
     oauth2:
       client:
@@ -58,8 +57,6 @@ spring:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
     ssl.enabled: true
-
-
 
 server:
   port: 8080

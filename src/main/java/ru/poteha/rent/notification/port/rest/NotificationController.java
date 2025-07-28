@@ -29,8 +29,8 @@ public class NotificationController {
             description = "Сформировать и отправить уведомление",
             tags = "Админка: Уведомление"
     )
-    NotificationShort send(@RequestBody @Valid NotificationCreate request) {
-        return notificationService.send(request);
+    void send(@RequestBody @Valid NotificationCreate request) {
+        notificationService.sendAsync(request);
     }
 
     @ApiOperation(
@@ -52,5 +52,4 @@ public class NotificationController {
     NotificationDetail notificationById(@PathVariable UUID id) {
         return notificationService.getDetailById(id);
     }
-
 }

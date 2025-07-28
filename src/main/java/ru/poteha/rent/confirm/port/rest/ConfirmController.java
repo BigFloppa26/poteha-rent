@@ -3,15 +3,10 @@ package ru.poteha.rent.confirm.port.rest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.bytebuddy.asm.MemberSubstitution;
-import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmShort;
-import ru.poteha.rent.context.web.CurrentAuth;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 
 import java.util.UUID;

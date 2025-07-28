@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import ru.poteha.rent.notification.NotificationRepository;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
@@ -58,8 +60,9 @@ public class NotificationServiceImpl implements NotificationService {
         return notificationRepository.findById(id).map(notificationMapper::toDetail).orElseThrow(EntityNotFoundException::new);
     }
 
+    @Async
     @Override
-    public NotificationShort send(NotificationCreate model) {
+    public void sendAsync(NotificationCreate model, Consumer<UUID> consumer) {
         var notification = notificationMapper.fromCreate(model, this::render);
         try {
             switch (notification.getType()) {
@@ -69,7 +72,13 @@ public class NotificationServiceImpl implements NotificationService {
             log.error("Ошибка при оправке - {}", e.getLocalizedMessage());
             notification.setStatus(NotificationStatus.ERROR);
         }
-        return notificationMapper.toShort(notificationRepository.save(notification));
+        consumer.accept(notificationRepository.save(notification).getId());
+    }
+
+    @Async
+    @Override
+    public void sendAsync(NotificationCreate model) {
+        this.sendAsync(model, notification -> {});
     }
 
     //

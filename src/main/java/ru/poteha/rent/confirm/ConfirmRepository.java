@@ -5,5 +5,4 @@ import ru.poteha.rent.confirm.impl.jpa.Confirm;
 
 import java.util.UUID;
 
-public interface ConfirmRepository extends JpaRepository<Confirm, UUID> {
-}
+public interface ConfirmRepository extends JpaRepository<Confirm, UUID> {}

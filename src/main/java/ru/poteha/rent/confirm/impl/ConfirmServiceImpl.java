@@ -20,7 +20,6 @@ import ru.poteha.rent.notification.model.NotificationCreate;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 @Slf4j
@@ -109,8 +108,9 @@ public class ConfirmServiceImpl implements ConfirmService {
 //        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
-            var notification = notificationService.send(model.getNotification());
-            confirmMapper.setNotification(confirm, notification.getId());
+            notificationService.sendAsync(model.getNotification(), uuid -> {
+                confirmMapper.setNotification(confirm, uuid);
+            });
         }
         return confirmMapper.toShort(confirmRepository.save(confirm));
     }
