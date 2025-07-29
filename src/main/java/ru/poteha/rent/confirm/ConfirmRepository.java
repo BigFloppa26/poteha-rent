@@ -10,6 +10,7 @@ import java.util.UUID;
 public interface ConfirmRepository extends JpaRepository<Confirm, UUID> {
 
     @Modifying
-    @Query("UPDATE Confirm c SET c.notification.id = :notificationId WHERE c.id = :confirmId")
+    @Query("update Confirm c set c.notification.id = :notificationId where c.id = :confirmId")
     void updateNotificationByConfirm(UUID notificationId, UUID confirmId);
+
 }

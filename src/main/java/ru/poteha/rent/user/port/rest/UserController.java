@@ -6,15 +6,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
-import ru.poteha.rent.context.web.CurrentAuth;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
 import ru.poteha.rent.notification.model.NotificationCreate;
 import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
@@ -77,9 +76,9 @@ public class UserController {
             tags = {"Пользователи", "Админка: Пользователи"}
     )
     ConfirmShort changePassword(@PathVariable UUID id,
-                                @CurrentAuth Authentication auth,
+                                @AuthenticationDetails Supplier<Auth> auth,
                                 @RequestBody @Valid ChangePassword request) {
-        var user = ((Auth) ((Supplier<?>) auth.getDetails()).get()).getUser();
+        var user = auth.get().getUser();
 
         return confirmService.generateAndSend("CHANGE_PASSWORD", () -> {
             var confirm = new ConfirmCreate("/user/%s/password".formatted(id), request);

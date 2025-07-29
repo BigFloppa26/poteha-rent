@@ -105,14 +105,16 @@ public class ConfirmServiceImpl implements ConfirmService {
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
         confirm.setAttempts(attempts);
         confirm.setCode("11111");
+
         confirmRepository.saveAndFlush(confirm);
-//        confirm.setCode(String.valueOf(ThreadLocalRandom.current().nextInt(1000, 10000)));
         if (feature) {
             confirmMapper.enrichNotification(model.getNotification(), confirm);
             notificationService.sendAsync(model.getNotification(), uuid -> {
+                log.debug("Отправлено уведомление {} для подтверждения {}", uuid, confirm.getId());
                 confirmRepository.updateNotificationByConfirm(uuid, confirm.getId());
             });
         }
+
         return confirmMapper.toShort(confirm);
     }
 }
