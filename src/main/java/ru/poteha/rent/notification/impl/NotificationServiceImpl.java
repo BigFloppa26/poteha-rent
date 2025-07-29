@@ -15,6 +15,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
+import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.impl.jpa.Notification;
@@ -38,6 +39,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final JavaMailSender mailSender;
 
     private final NotificationRepository notificationRepository;
+    private final ConfirmRepository confirmRepository;
     private final NotificationMappers notificationMapper;
     private final Configuration ftlFactory;
 
