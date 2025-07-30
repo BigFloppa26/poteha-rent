@@ -6,6 +6,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.boat.boat.impl.jpa.Boat;
+import ru.poteha.rent.user.impl.jpa.User;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -29,4 +30,7 @@ public class Comment {
 
     @ManyToOne
     private Boat boat;
+
+    @ManyToOne
+    private User user;
 }
