@@ -14,6 +14,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.notification.NotificationRepository;
@@ -64,6 +65,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Async
     @Override
+    @Transactional
     public void sendAsync(NotificationCreate model, Consumer<UUID> consumer) {
         var notification = notificationMapper.fromCreate(model, this::render);
         try {
