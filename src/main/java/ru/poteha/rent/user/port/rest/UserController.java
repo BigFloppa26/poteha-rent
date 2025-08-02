@@ -73,7 +73,8 @@ public class UserController {
             path = "/{id}/password",
             method = RequestMethod.PUT,
             description = "Установить/сменить пароль",
-            tags = {"Пользователи", "Админка: Пользователи"}
+            tags = {"Пользователи", "Админка: Пользователи"},
+            authorize = "hasRole('ADMIN') or (#id == principal)"
     )
     ConfirmShort changePassword(@PathVariable UUID id,
                                 @AuthenticationDetails Supplier<Auth> auth,

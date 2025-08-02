@@ -1,6 +1,5 @@
 package ru.poteha.rent.user.impl;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,11 +16,8 @@ import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.impl.jpa.User_;
-import ru.poteha.rent.user.model.UserCreate;
-import ru.poteha.rent.user.model.UserDetail;
+import ru.poteha.rent.user.model.*;
 import ru.poteha.rent.user.model.UserModify.*;
-import ru.poteha.rent.user.model.UserSearch;
-import ru.poteha.rent.user.model.UserShort;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +34,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     public void createVerify(UserCreate model) {
         if (userRepository.existsByUsername(model.getEmail()))
-            throw new IllegalArgumentException("Email address already in use");
+            throw UserException.alreadyExists();
     }
 
     @Override
@@ -62,7 +58,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public UserDetail getById(UUID id) {
-        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow(EntityNotFoundException::new);
+        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow(UserException::notFound);
     }
 
     @Override
@@ -75,14 +71,14 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public void changePassword(UUID userId, ChangePassword model) {
-        var user = userRepository.findById(userId).orElseThrow(EntityNotFoundException::new);
+        var user = userRepository.findById(userId).orElseThrow(UserException::notFound);
         user.setPassword(model.getNewPassword());
         userRepository.save(user);
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username).orElseThrow(EntityNotFoundException::new);
+        return userRepository.findByUsername(username).orElseThrow(UserException::notFound);
     }
 
     <I> void ifPresent(List<Predicate> predicates, I input, Function<I, Predicate> function) {

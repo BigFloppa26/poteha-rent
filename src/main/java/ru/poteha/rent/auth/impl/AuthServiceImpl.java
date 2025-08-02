@@ -61,7 +61,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthToken updateAccessToken(Auth auth, AuthRefresh request) {
         if (!auth.getId().toString().equals(request.getRefreshToken()))
-            throw new AuthenticationServiceException("Invalid refresh token");
+            throw new AuthenticationServiceException("Ошибка авторизации");
         auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
@@ -137,6 +137,8 @@ public class AuthServiceImpl implements AuthService {
 
     void handle(HttpServletResponse rp, Object payload) {
         rp.setContentType("application/json;charset=UTF-8");
+        if (payload instanceof ProblemDetail pd)
+            rp.setStatus(pd.getStatus());
         try (var sos = rp.getOutputStream()) {
             sos.write(objectMapper.writeValueAsBytes(payload));
         } catch (IOException e) {
@@ -149,10 +151,10 @@ public class AuthServiceImpl implements AuthService {
             try {
                 var signed = SignedJWT.parse(bearerToken);
                 if (!signed.verify(rsassaVerifier))
-                    throw new AuthenticationServiceException("Invalid JWT");
+                    throw new AuthenticationServiceException("Ошибка авторизации");
                 return signed.getJWTClaimsSet();
             } catch (JOSEException | ParseException e) {
-                throw new AuthenticationServiceException("Invalid JWT token");
+                throw new AuthenticationServiceException("Ошибка авторизации");
             }
         });
     }
@@ -164,7 +166,7 @@ public class AuthServiceImpl implements AuthService {
             try {
                 jwt.sign(jwssigner);
             } catch (JOSEException e) {
-                throw new AuthenticationServiceException("Ошибка при генерации токена", e);
+                throw new AuthenticationServiceException("Ошибка при создании сессии", e);
             }
             return jwt.serialize();
         });
