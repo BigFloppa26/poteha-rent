@@ -46,11 +46,4 @@ class NotificationMappers implements NotificationMapper {
         notification.setHeader(model.getHeader());
         return notification;
     }
-
-    Notification createNotification(NotificationType type) {
-        var target = new Notification();
-        target.setStatus(NotificationStatus.SEND);
-        target.setType(type);
-        return target;
-    }
 }

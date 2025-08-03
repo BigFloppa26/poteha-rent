@@ -10,7 +10,6 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -23,19 +22,23 @@ import java.util.Map;
 public class CacheConfiguration {
 
     @Bean
-    CacheManager embeddedCacheManager(CacheTtlProperties properties) {
+    CacheManager embeddedCacheManager(CacheProperties props) {
         var caffeine = new CaffeineCacheManager();
-        properties.getEmbedded().forEach((cacheName, duration) -> {
-            caffeine.registerCustomCache(cacheName, Caffeine.newBuilder().expireAfterAccess(duration).build());
-            log.info("Cached {} in {}", cacheName, duration);
+        props.getEmbedded().forEach((name, duration) -> {
+            caffeine.registerCustomCache(name, Caffeine.newBuilder().expireAfterAccess(duration).build());
+            log.info("Инициализация embedded-кеша \"{}\" [TTL: {}]", name, duration);
         });
         return caffeine;
     }
 
-    @Data
-    @Component
+    @Bean
     @ConfigurationProperties("cache")
-    private static class CacheTtlProperties {
+    CacheProperties cacheProperties() {
+        return new CacheProperties();
+    }
+
+    @Data
+    private static class CacheProperties {
         private Map<String, Duration> embedded = new HashMap<>();
     }
 }
