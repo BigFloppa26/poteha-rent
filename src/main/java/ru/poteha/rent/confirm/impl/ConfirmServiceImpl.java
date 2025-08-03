@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.confirm.impl.jpa.Confirm;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
@@ -50,20 +51,18 @@ public class ConfirmServiceImpl implements ConfirmService {
     @Override
     public ConfirmShort resend(UUID id) {
         var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        if (confirm.getAttempts() <= 0)
+            throw new EntityNotFoundException("Confirm does not exist");
 
-        var confirmCreate = new ConfirmCreate(confirm.getUrl(), confirm.getPayload());
-        if (confirm.getAttempts() > 0) {
-            confirm.getNotification().setModified(LocalDateTime.now());
-            confirm.setAttempts(attempts);
-            confirmCreate.setNotification(NotificationCreate.builder()
-                    .type(confirm.getNotification().getType())
-                    .recipient(confirm.getNotification().getRecipient())
-                    .header(confirm.getNotification().getHeader())
-                    .template("pwdChange.ftl")
-                    .build());
-            confirmRepository.save(confirm);
-        }
-        return generateAndSend(true, confirmCreate);
+        confirm.setAttempts(attempts);
+        confirm.setCode(createCode());
+
+        return flushAndSend(true, confirm, NotificationCreate.builder()
+                .recipient(confirm.getNotification().getRecipient())
+                .header(confirm.getNotification().getHeader())
+                .type(confirm.getNotification().getType())
+                .template("confirmResend.ftl")
+                .build());
     }
 
     @Override
@@ -104,17 +103,23 @@ public class ConfirmServiceImpl implements ConfirmService {
         var confirm = confirmMapper.fromCreate(model, !feature);
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
         confirm.setAttempts(attempts);
-        confirm.setCode("11111");
+        confirm.setCode(createCode());
+        return flushAndSend(feature, confirm, model.getNotification());
+    }
 
+    ConfirmShort flushAndSend(boolean feature, Confirm confirm, NotificationCreate notification) {
         confirmRepository.saveAndFlush(confirm);
         if (feature) {
-            confirmMapper.enrichNotification(model.getNotification(), confirm);
-            notificationService.sendAsync(model.getNotification(), uuid -> {
-                log.debug("Отправлено уведомление {} для подтверждения {}", uuid, confirm.getId());
-                confirmRepository.updateNotificationByConfirm(uuid, confirm.getId());
+            confirmMapper.enrichNotification(notification, confirm, expires.toMinutes());
+            notificationService.sendAsync(notification, notifyId -> {
+                log.debug("Отправлено уведомление {} для подтверждения {}", notifyId, confirm.getId());
+                confirmRepository.updateNotificationByConfirm(notifyId, confirm.getId());
             });
         }
-
         return confirmMapper.toShort(confirm);
+    }
+
+    String createCode() {
+        return "11111";
     }
 }

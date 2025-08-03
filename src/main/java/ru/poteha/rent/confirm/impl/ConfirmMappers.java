@@ -34,11 +34,12 @@ class ConfirmMappers implements ConfirmMapper {
         return confirm;
     }
 
-    void enrichNotification(NotificationCreate notificationCreate, Confirm confirm) {
+    void enrichNotification(NotificationCreate notificationCreate, Confirm confirm, long expiresMinutes) {
         if (notificationCreate.getAttributes() == null) {
             notificationCreate.setAttributes(new HashMap<>());
         }
         notificationCreate.getAttributes().put("confirmCode", confirm.getCode());
+        notificationCreate.getAttributes().put("confirmExpires", expiresMinutes);
     }
 
 }

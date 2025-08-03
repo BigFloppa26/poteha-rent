@@ -34,7 +34,8 @@ public class ConfirmController {
             value = "/resend",
             method = RequestMethod.PUT,
             description = "Отправить код повторно",
-            tags = "Подтверждение"
+            tags = "Подтверждение",
+            authorize = "permitAll()"
     )
     ConfirmShort resend(@RequestParam UUID confirmId) {
         return confirmService.resend(confirmId);

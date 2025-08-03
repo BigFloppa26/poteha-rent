@@ -125,7 +125,7 @@ public class UserController {
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(request.getEmail())
                     .type(NotificationType.EMAIL)
-                    .template("userCreate.ftl")
+                    .template("usrCreate.ftl")
                     .header("Регистрация")
                     .build());
             return confirm;
