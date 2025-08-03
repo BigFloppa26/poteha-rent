@@ -11,10 +11,13 @@ import ru.poteha.rent.notification.model.NotificationCreate;
 
 import java.util.HashMap;
 
+import static org.springframework.util.DigestUtils.*;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 class ConfirmMappers implements ConfirmMapper {
+    private final static String CONFIRM_LINK = "%s?confirmId=%s&encrypt=%s";
 
     @Override
     public ConfirmShort toShort(Confirm confirm) {
@@ -40,6 +43,9 @@ class ConfirmMappers implements ConfirmMapper {
         }
         notificationCreate.getAttributes().put("confirmCode", confirm.getCode());
         notificationCreate.getAttributes().put("confirmExpires", expiresMinutes);
+        notificationCreate.getAttributes().put("confirmLink", CONFIRM_LINK.formatted(
+                confirm.getUrl(), confirm.getId(), md5DigestAsHex(confirm.getCode().getBytes())
+        ));
     }
 
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
+import ru.poteha.rent.confirm.model.ConfirmCypher;
 import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
@@ -24,6 +25,7 @@ import ru.poteha.rent.user.model.UserModify.*;
 import ru.poteha.rent.user.model.UserSearch;
 import ru.poteha.rent.user.model.UserShort;
 
+import java.net.URI;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -79,13 +81,14 @@ public class UserController {
             authorize = "hasRole('ADMIN') or (#id == principal)"
     )
     ConfirmShort changePassword(@PathVariable UUID id,
+                                @RequestHeader("Origin") URI origin,
                                 @AuthenticationDetails Supplier<Auth> auth,
                                 @RequestBody @Valid ChangePassword request) {
         var user = auth.get().getUser();
 
         var feature = featureToggle.isEnabled("PWD_CHANGE", "PWD_CHANGE-" + user.getUsername());
         return confirmService.generateAndSend(feature, () -> {
-            var confirm = new ConfirmCreate("/user/%s/password".formatted(id), request);
+            var confirm = new ConfirmCreate(origin + "/user/%s/password".formatted(id), request);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(user.getUsername())
                     .type(NotificationType.EMAIL)
@@ -100,10 +103,11 @@ public class UserController {
             path = "/{id}/password",
             method = RequestMethod.GET,
             description = "Подтвержение: Установить/сменить пароль",
-            tags = "Пользователи"
+            tags = "Пользователи",
+            authorize = "permitAll()"
     )
-    void changePasswordConfirm(@PathVariable UUID id, @RequestParam UUID confirmId) {
-        var changePassword = confirmService.getPayload(confirmId, ChangePassword.class);
+    void changePasswordConfirm(@PathVariable UUID id, @ParameterObject @Valid ConfirmCypher confirm) {
+        var changePassword = confirmService.getPayload(confirm, ChangePassword.class);
         userService.changePassword(id, changePassword);
     }
 
@@ -117,11 +121,11 @@ public class UserController {
             tags = "Пользователи",
             authorize = "permitAll()"
     )
-    ConfirmShort createUser(@RequestBody @Valid UserCreate request) {
+    ConfirmShort createUser(@RequestHeader("Origin") URI origin, @RequestBody @Valid UserCreate request) {
         userService.createVerify(request);
 
         return confirmService.generateAndSend("USR_CREATE", () -> {
-            var confirm = new ConfirmCreate("/user/create", request);
+            var confirm = new ConfirmCreate(origin + "/user/create", request);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(request.getEmail())
                     .type(NotificationType.EMAIL)
@@ -139,8 +143,8 @@ public class UserController {
             tags = "Пользователи",
             authorize = "permitAll()"
     )
-    void createUserConfirm(@RequestParam UUID confirmId) {
-        var createUser = confirmService.getPayload(confirmId, UserCreate.class);
+    void createUserConfirm(@ParameterObject @Valid ConfirmCypher confirm) {
+        var createUser = confirmService.getPayload(confirm, UserCreate.class);
         userService.create(createUser);
     }
 

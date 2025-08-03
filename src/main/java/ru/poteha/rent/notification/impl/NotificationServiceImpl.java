@@ -16,7 +16,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
-import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.impl.jpa.Notification;
@@ -40,7 +39,6 @@ public class NotificationServiceImpl implements NotificationService {
     private final JavaMailSender mailSender;
 
     private final NotificationRepository notificationRepository;
-    private final ConfirmRepository confirmRepository;
     private final NotificationMappers notificationMapper;
     private final Configuration ftlFactory;
 
@@ -81,8 +79,9 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Async
     @Override
+    @Transactional
     public void sendAsync(NotificationCreate model) {
-        this.sendAsync(model, notification -> {});
+        this.sendAsync(model, notification -> log.trace("Notification: {}", notification));
     }
 
     //
@@ -90,15 +89,17 @@ public class NotificationServiceImpl implements NotificationService {
     //
 
     void sendEmail(Notification notification) throws MessagingException {
-        var message = mailSender.createMimeMessage();
+        if (mailSender instanceof JavaMailSenderImpl jms && jms.getUsername() != null) {
+            var message = mailSender.createMimeMessage();
 
-        var helper = new MimeMessageHelper(message, true, "UTF-8");
-        helper.setFrom(((JavaMailSenderImpl) mailSender).getUsername());
-        helper.setTo(notification.getRecipient());
-        helper.setSubject(notification.getHeader());
-        helper.setText(notification.getBody(), true);
+            var helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setText(notification.getBody(), true);
+            helper.setSubject(notification.getHeader());
+            helper.setTo(notification.getRecipient());
+            helper.setFrom(jms.getUsername());
 
-//        mailSender.send(message); TODO пока не работает
+            //mailSender.send(message);
+        }
     }
 
     //
