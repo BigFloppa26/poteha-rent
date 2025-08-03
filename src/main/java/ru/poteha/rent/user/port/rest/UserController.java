@@ -14,6 +14,7 @@ import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
+import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.model.NotificationCreate;
 import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
@@ -33,6 +34,7 @@ import java.util.function.Supplier;
 public class UserController {
 
     private final ConfirmService confirmService;
+    private final FeatureToggle featureToggle;
     private final UserService userService;
 
     @ApiOperation(
@@ -81,7 +83,8 @@ public class UserController {
                                 @RequestBody @Valid ChangePassword request) {
         var user = auth.get().getUser();
 
-        return confirmService.generateAndSend("CHANGE_PASSWORD", () -> {
+        var feature = featureToggle.isEnabled("PWD_CHANGE", "PWD_CHANGE-" + user.getUsername());
+        return confirmService.generateAndSend(feature, () -> {
             var confirm = new ConfirmCreate("/user/%s/password".formatted(id), request);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(user.getUsername())

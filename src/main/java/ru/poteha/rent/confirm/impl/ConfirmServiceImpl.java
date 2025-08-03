@@ -12,7 +12,7 @@ import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCode;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.confirm.model.ConfirmShort;
-import ru.poteha.rent.itemstatic.feature.FeatureRepository;
+import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.model.NotificationCreate;
 
@@ -27,9 +27,9 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class ConfirmServiceImpl implements ConfirmService {
     private final NotificationService notificationService;
-    private final FeatureRepository featureRepository;
     private final ConfirmRepository confirmRepository;
     private final ConfirmMappers confirmMapper;
+    private final FeatureToggle featureToggle;
     private final ObjectMapper objectMapper;
 
     @Value("${spring.confirm.expires}")
@@ -92,7 +92,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public ConfirmShort generateAndSend(String feature, Supplier<ConfirmCreate> supplier) {
-        return generateAndSend(featureRepository.isEnabled(feature), supplier);
+        return generateAndSend(featureToggle.isEnabled(feature), supplier);
     }
 
     @Override

@@ -14,4 +14,5 @@ public class Feature {
     @Id
     private String id;
     private boolean flag;
+    private boolean required;
 }
