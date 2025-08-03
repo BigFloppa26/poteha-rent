@@ -15,3 +15,6 @@ update app_feature set id = 'PWD_RESET' where id = 'RESET_PASSWORD';
 
 --changeset migration:202507_03_5
 update app_feature set id = 'USR_CREATE' where id = 'USER_CREATED';
+
+--changeset migration:202507_03_6
+update app_user set enabled = true where enabled = false;
