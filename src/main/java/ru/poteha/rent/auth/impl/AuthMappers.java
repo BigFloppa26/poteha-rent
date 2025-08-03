@@ -7,6 +7,8 @@ import com.nimbusds.jwt.SignedJWT;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -18,6 +20,7 @@ import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.user.impl.jpa.User;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -61,7 +64,6 @@ class AuthMappers implements AuthMapper {
     JWTClaimsSet toClaims(Auth auth, Date expires) {
         return new JWTClaimsSet.Builder()
                 .audience(auth.getUser().getAuthorities().stream().map(Enum::name).toList())
-//                .issueTime(new Date(auth.getLastUse().toEpochMilli()))
                 .subject(auth.getUser().getId().toString())
                 .expirationTime(expires)
                 .jwtID(auth.getJti())
@@ -80,8 +82,12 @@ class AuthMappers implements AuthMapper {
     }
 
     Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, JWTClaimsSet c) {
-        var auth = new UsernamePasswordAuthenticationToken(UUID.fromString(c.getSubject()), c.getJWTID(), AuthorityUtils.createAuthorityList(c.getAudience()));
-        auth.setDetails((Supplier<Auth>) () -> function.apply(c.getJWTID(), UUID.fromString(c.getSubject())).orElseThrow());
+        return toAuthentication(function, UUID.fromString(c.getSubject()), c.getJWTID(), c.getAudience());
+    }
+
+    Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, UUID subject, String jwtId, List<String> audience) {
+        var auth = new UsernamePasswordAuthenticationToken(subject, jwtId, AuthorityUtils.createAuthorityList(audience));
+        auth.setDetails((Supplier<Auth>) () -> function.apply(jwtId, subject).orElseThrow(() -> new DisabledException("Ошибка авторизации")));
         return auth;
     }
 

@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AuthRepository extends JpaRepository<Auth, UUID> {
-    @Query("select a from Auth a join fetch a.user where a.jti = :jti and a.user.id = :userId")
+    @Query("select a from Auth a join fetch a.user where a.jti = :jti and a.user.id = :userId and a.user.enabled")
     Optional<Auth> findByJtiAndUserId(String jti, UUID userId);
 
     @Query("select a from Auth a join fetch a.user u where u.id = :userId")

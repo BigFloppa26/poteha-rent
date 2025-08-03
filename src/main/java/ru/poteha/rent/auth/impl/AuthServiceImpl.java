@@ -62,6 +62,8 @@ public class AuthServiceImpl implements AuthService {
     public AuthToken updateAccessToken(Auth auth, AuthRefresh request) {
         if (!auth.getId().toString().equals(request.getRefreshToken()))
             throw new AuthenticationServiceException("Ошибка авторизации");
+        if (!auth.getUser().isEnabled())
+            throw new AuthenticationServiceException("User is disabled");
         auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
