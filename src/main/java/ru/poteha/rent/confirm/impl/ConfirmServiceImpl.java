@@ -18,8 +18,8 @@ import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.model.NotificationCreate;
 
 
-import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.*;
+import java.time.temporal.ChronoField;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -104,6 +104,7 @@ public class ConfirmServiceImpl implements ConfirmService {
         confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
         confirm.setAttempts(attempts);
         confirm.setCode(createCode());
+        confirm.setExpiresIn(Instant.now(Clock.systemUTC()).plusSeconds(expires.toSeconds()).getLong(ChronoField.INSTANT_SECONDS));
         return flushAndSend(feature, confirm, model.getNotification());
     }
 

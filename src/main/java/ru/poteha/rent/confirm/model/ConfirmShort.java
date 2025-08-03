@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Setter
@@ -16,8 +15,8 @@ public class ConfirmShort {
     private String url;
     @Schema(description = "Подтверждено")
     private boolean confirmed;
-    @Schema(description = "Срок жизни кода")
-    private LocalDateTime expiresIn;
+    @Schema(description = "Срок жизни кода в Unix Time")
+    private long expiresIn;
     @Schema(description = "Количество попыток")
     private int attempts;
 }

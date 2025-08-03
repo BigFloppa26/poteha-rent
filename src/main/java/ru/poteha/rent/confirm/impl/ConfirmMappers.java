@@ -23,7 +23,7 @@ class ConfirmMappers implements ConfirmMapper {
         confirmShort.setUrl(confirm.getUrl());
         confirmShort.setId(confirm.getId());
         confirmShort.setAttempts(confirm.getAttempts());
-        confirmShort.setExpiresIn(confirm.getModified().plusMinutes(10L));
+        confirmShort.setExpiresIn(confirm.getExpiresIn());
         return confirmShort;
     }
 
@@ -41,5 +41,4 @@ class ConfirmMappers implements ConfirmMapper {
         notificationCreate.getAttributes().put("confirmCode", confirm.getCode());
         notificationCreate.getAttributes().put("confirmExpires", expiresMinutes);
     }
-
 }

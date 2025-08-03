@@ -26,6 +26,7 @@ public class Confirm {
     private LocalDateTime created;
     @UpdateTimestamp
     private LocalDateTime modified;
+    private long expiresIn;
 
     private String url;
     private String code;
