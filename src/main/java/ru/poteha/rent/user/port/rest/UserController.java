@@ -120,7 +120,7 @@ public class UserController {
     ConfirmShort createUser(@RequestBody @Valid UserCreate request) {
         userService.createVerify(request);
 
-        return confirmService.generateAndSend("USER_CREATED", () -> {
+        return confirmService.generateAndSend("USR_CREATE", () -> {
             var confirm = new ConfirmCreate("/user/create", request);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(request.getEmail())
