@@ -42,10 +42,10 @@ public class UserController {
             description = "Поиск",
             tags = "Пользователи"
     )
-    PagedModel<UserShort> search(@AuthenticationPrincipal String userId,
+    PagedModel<UserShort> search(@AuthenticationPrincipal UUID userId,
                                  @ParameterObject UserSearch search,
                                  @ParameterObject Pageable page) {
-        return new PagedModel<>(userService.searchBy(search, UUID.fromString(userId), page));
+        return new PagedModel<>(userService.searchBy(search, userId, page));
     }
 
     @ApiOperation(
@@ -64,8 +64,8 @@ public class UserController {
             description = "Информация о пользователе",
             tags = "Пользователи"
     )
-    UserDetail userInfo(@AuthenticationPrincipal String userId) {
-        return userService.getById(UUID.fromString(userId));
+    UserDetail userInfo(@AuthenticationPrincipal UUID userId) {
+        return userService.getById(userId);
     }
 
     //

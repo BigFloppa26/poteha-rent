@@ -80,7 +80,7 @@ class AuthMappers implements AuthMapper {
     }
 
     Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, JWTClaimsSet c) {
-        var auth = new UsernamePasswordAuthenticationToken(c.getSubject(), c.getJWTID(), AuthorityUtils.createAuthorityList(c.getAudience()));
+        var auth = new UsernamePasswordAuthenticationToken(UUID.fromString(c.getSubject()), c.getJWTID(), AuthorityUtils.createAuthorityList(c.getAudience()));
         auth.setDetails((Supplier<Auth>) () -> function.apply(c.getJWTID(), UUID.fromString(c.getSubject())).orElseThrow());
         return auth;
     }

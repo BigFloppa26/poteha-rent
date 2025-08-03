@@ -32,8 +32,8 @@ public class AuthController {
             description = "Список",
             tags = "Авторизация"
     )
-    PagedModel<AuthShort> search(@AuthenticationPrincipal String userId, @ParameterObject Pageable page) {
-        return new PagedModel<>(authService.searchBy(UUID.fromString(userId), page));
+    PagedModel<AuthShort> search(@AuthenticationPrincipal UUID userId, @ParameterObject Pageable page) {
+        return new PagedModel<>(authService.searchBy(userId, page));
     }
 
     @ApiOperation(
