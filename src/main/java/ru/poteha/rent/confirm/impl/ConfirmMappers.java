@@ -22,6 +22,8 @@ class ConfirmMappers implements ConfirmMapper {
         confirmShort.setConfirmed(confirm.isConfirmed());
         confirmShort.setUrl(confirm.getUrl());
         confirmShort.setId(confirm.getId());
+        confirmShort.setAttempts(confirm.getAttempts());
+        confirmShort.setExpiresIn(confirm.getModified().plusMinutes(10L));
         return confirmShort;
     }
 
