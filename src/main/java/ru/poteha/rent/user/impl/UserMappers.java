@@ -31,8 +31,6 @@ class UserMappers implements UserMapper {
         user.setUsername(oAuth2User.getName());
         if (user.getAuthorities() == null) {
             user.setAuthorities(List.of(Role.RENTER));
-        }
-        if (user.isEnabled() == enabled) {
             user.setEnabled(enabled);
         }
     }
