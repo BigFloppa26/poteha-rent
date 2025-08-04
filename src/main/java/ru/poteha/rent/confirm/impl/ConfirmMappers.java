@@ -26,7 +26,7 @@ class ConfirmMappers implements ConfirmMapper {
         confirmShort.setUrl(confirm.getUrl());
         confirmShort.setId(confirm.getId());
         confirmShort.setAttempts(confirm.getAttempts());
-        confirmShort.setExpiresIn(confirm.getModified().plusMinutes(10L));
+        confirmShort.setExpiresIn(confirm.getExpiresIn());
         return confirmShort;
     }
 
@@ -47,5 +47,4 @@ class ConfirmMappers implements ConfirmMapper {
                 confirm.getUrl(), confirm.getId(), md5DigestAsHex(confirm.getCode().getBytes())
         ));
     }
-
 }

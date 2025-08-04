@@ -30,6 +30,7 @@ public class Confirm {
     private String url;
     private String code;
     private int attempts;
+    private long expiresIn;
     private boolean confirmed;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -37,5 +38,4 @@ public class Confirm {
 
     @ManyToOne
     private Notification notification;
-
 }
