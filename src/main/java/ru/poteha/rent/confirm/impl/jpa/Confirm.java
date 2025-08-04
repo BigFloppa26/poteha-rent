@@ -8,7 +8,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
-import org.hibernate.validator.constraints.ru.INN;
 import ru.poteha.rent.notification.impl.jpa.Notification;
 
 import java.time.LocalDateTime;
