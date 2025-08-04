@@ -15,7 +15,7 @@ public class ConfirmShort {
     private String url;
     @Schema(description = "Подтверждено")
     private boolean confirmed;
-    @Schema(description = "Срок жизни кода в Unix Time")
+    @Schema(description = "Время истечения")
     private long expiresIn;
     @Schema(description = "Количество попыток")
     private int attempts;
