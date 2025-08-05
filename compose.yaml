@@ -8,3 +8,14 @@ services:
       - "5432:5432"
     env_file:
       - .env
+
+  backend:
+    build: .
+    ports:
+      - "8080-8083:8080"
+    env_file:
+      - .env
+    deploy:
+      replicas: 3
+    depends_on:
+      - postgres
