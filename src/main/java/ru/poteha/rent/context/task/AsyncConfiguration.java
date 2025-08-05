@@ -14,7 +14,7 @@ import java.util.concurrent.Executor;
 @EnableAsync
 @Configuration
 @RequiredArgsConstructor
-public class TaskConfiguration implements AsyncConfigurer {
+public class AsyncConfiguration implements AsyncConfigurer {
 
     @Override
     public Executor getAsyncExecutor() {
@@ -23,6 +23,6 @@ public class TaskConfiguration implements AsyncConfigurer {
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return (throwable, method, objects) -> log.error("Ошибка фонового процесса: ", throwable);
+        return (thr, method, objects) -> log.error("Ошибка ассинхронного процесса: ", thr);
     }
 }
