@@ -21,6 +21,8 @@ public interface UserService {
 
     void changePassword(UUID userId, ChangePassword model);
 
+    void deleteUser(UUID userId, boolean isAuth);
+
     void createVerify(UserCreate model);
 
     void create(UserCreate model);

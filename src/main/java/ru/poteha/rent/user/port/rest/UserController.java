@@ -70,6 +70,17 @@ public class UserController {
         return userService.getById(userId);
     }
 
+    @ApiOperation(
+            path = "/{id}",
+            method = RequestMethod.DELETE,
+            description = "Удаление пользователя",
+            tags = {"Пользователи", "Админка: Пользователи"},
+            authorize = "hasRole('ADMIN') or (#id == principal)"
+    )
+    void userDelete(@PathVariable UUID id) {
+        userService.deleteUser(id, false);
+    }
+
     //
     //
     //
