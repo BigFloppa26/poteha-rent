@@ -3,8 +3,6 @@ logging:
     sql: debug
 
 spring:
-  profiles:
-    active: ${SPRING_PROFILE}
   jpa:
     open-in-view: false
     hibernate:

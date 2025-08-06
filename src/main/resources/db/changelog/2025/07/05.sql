@@ -1,0 +1,8 @@
+--liquibase formatted sql
+
+--changeset migration:202507_05_1
+create table app_task
+(
+    id     varchar primary key,
+    locked timestamp(6) not null
+);
