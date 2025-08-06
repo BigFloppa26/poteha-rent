@@ -1,10 +1,12 @@
-package ru.poteha.rent.notification.impl.jpa;
+package ru.poteha.rent.notification.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.notification.NotificationRepository;
+import ru.poteha.rent.notification.impl.jpa.Notification_;
+
 import java.time.LocalDateTime;
 
 @Slf4j
