@@ -39,6 +39,7 @@ class UserMappers implements UserMapper {
     public UserShort toShort(User user) {
         var userShort = new UserShort();
         userShort.setFirstName(user.getFirstName());
+        userShort.setUsername(user.getUsername());
         userShort.setId(user.getId());
         return userShort;
     }
