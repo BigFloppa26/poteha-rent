@@ -3,6 +3,7 @@ package ru.poteha.rent.user.impl;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,13 +29,14 @@ import java.util.function.Function;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService, UserDetailsService {
+    private final MessageSourceAccessor messages;
     private final UserRepository userRepository;
     private final UserMappers userMapper;
 
     @Override
     public void createVerify(UserCreate model) {
         if (userRepository.existsByUsername(model.getEmail()))
-            throw UserException.alreadyExists();
+            throw new UserException.AlreadyExists(messages);
     }
 
     @Override
@@ -58,7 +60,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public UserDetail getById(UUID id) {
-        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow(UserException::notFound);
+        return userRepository.findById(id).map(userMapper::toDetail).orElseThrow(() -> new UserException.NotFound(messages));
     }
 
     @Override
@@ -71,7 +73,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public void changePassword(UUID userId, ChangePassword model) {
-        var user = userRepository.findById(userId).orElseThrow(UserException::notFound);
+        var user = userRepository.findById(userId).orElseThrow(() -> new UserException.NotFound(messages));
         user.setPassword(model.getNewPassword());
         userRepository.save(user);
     }
