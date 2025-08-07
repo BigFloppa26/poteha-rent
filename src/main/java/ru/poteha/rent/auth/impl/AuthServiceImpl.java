@@ -14,9 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -63,9 +61,9 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthToken updateAccessToken(Auth auth, AuthRefresh request) {
         if (!auth.getId().toString().equals(request.getRefreshToken()))
-            throw new BadCredentialsException("Ошибка проверки прав");
+            throw new AuthenticationServiceException("Ошибка авторизации");
         if (!auth.getUser().isEnabled())
-            throw new DisabledException("Пользователь деактивирован");
+            throw new AuthenticationServiceException("User is disabled");
         auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
@@ -110,7 +108,7 @@ public class AuthServiceImpl implements AuthService {
     void authenticateUsernamePasswordToken(HttpServletResponse rp, UsernamePasswordAuthenticationToken token) {
         var user = (User) token.getPrincipal();
         if (!user.isEnabled())
-            throw new DisabledException("Пользователь деактивирован");
+            throw new AuthenticationServiceException("Пользователь деактивирован");
         authenticateUser(rp, user);
     }
 
@@ -146,7 +144,7 @@ public class AuthServiceImpl implements AuthService {
         try (var sos = rp.getOutputStream()) {
             sos.write(objectMapper.writeValueAsBytes(payload));
         } catch (IOException e) {
-            throw new AccessDeniedException(e.getLocalizedMessage());
+            throw new AuthenticationServiceException(e.getLocalizedMessage());
         }
     }
 
@@ -155,10 +153,10 @@ public class AuthServiceImpl implements AuthService {
             try {
                 var signed = SignedJWT.parse(bearerToken);
                 if (!signed.verify(rsassaVerifier))
-                    throw new BadCredentialsException("Ошибка авторизации");
+                    throw new AuthenticationServiceException("Ошибка авторизации");
                 return signed.getJWTClaimsSet();
             } catch (JOSEException | ParseException e) {
-                throw new BadCredentialsException("Ошибка авторизации");
+                throw new AuthenticationServiceException("Ошибка авторизации");
             }
         });
     }
@@ -170,7 +168,7 @@ public class AuthServiceImpl implements AuthService {
             try {
                 jwt.sign(jwssigner);
             } catch (JOSEException e) {
-                throw new AccessDeniedException("Ошибка при создании сессии", e);
+                throw new AuthenticationServiceException("Ошибка при создании сессии", e);
             }
             return jwt.serialize();
         });
