@@ -9,3 +9,6 @@ create table app_task
 
 --changeset migration:202507_05_2
 update app_feature set flag = false;
+
+--changeset migration:202507_05_3
+update app_feature set flag = true;

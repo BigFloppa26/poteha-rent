@@ -6,14 +6,13 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.support.MessageSourceAccessor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
-import ru.poteha.rent.confirm.model.ConfirmCode;
-import ru.poteha.rent.confirm.model.ConfirmCreate;
-import ru.poteha.rent.confirm.model.ConfirmCypher;
-import ru.poteha.rent.confirm.model.ConfirmShort;
+import ru.poteha.rent.confirm.model.*;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.model.NotificationCreate;
@@ -31,6 +30,7 @@ import static org.springframework.util.DigestUtils.*;
 public class ConfirmServiceImpl implements ConfirmService {
     private final NotificationService notificationService;
     private final ConfirmRepository confirmRepository;
+    private final MessageSourceAccessor messages;
     private final ConfirmMappers confirmMapper;
     private final FeatureToggle featureToggle;
     private final ObjectMapper objectMapper;
@@ -42,7 +42,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public <T> T getPayload(UUID id, String md5Code, Class<T> cls) {
-        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        var confirm = confirmRepository.findById(id).orElseThrow(() -> new AccessDeniedException(""));
         verifyForPayload(confirm, md5Code);
         var payload = objectMapper.convertValue(confirm.getPayload(), cls);
         confirmRepository.delete(confirm);
@@ -56,7 +56,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public ConfirmShort resend(UUID id) {
-        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        var confirm = confirmRepository.findById(id).orElseThrow(() -> new AccessDeniedException(""));
         verifyForResend(confirm);
 
         confirm.setAttempts(attempts);
@@ -77,7 +77,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public ConfirmShort consume(UUID id, String code) {
-        var confirm = confirmRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        var confirm = confirmRepository.findById(id).orElseThrow(() -> new AccessDeniedException(""));
         verifyForConsume(confirm, code);
         confirm.setConfirmed(true);
         return confirmMapper.toShort(confirmRepository.save(confirm));
@@ -116,24 +116,24 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     void verifyForConsume(Confirm confirm, String code) {
         if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now()))
-            throw new RuntimeException("Confirm expired");
+            throw new ConfirmException.Expired(messages);
 
         if (!confirm.getCode().equals(code)) {
             if (confirm.getAttempts() <= 0) {
-                throw new RuntimeException("Attempt count exceeded");
+                throw new ConfirmException.Attempt(messages);
             }
 
             confirm.setAttempts((confirm.getAttempts() - 1));
             confirmRepository.saveAndFlush(confirm);
-            throw new RuntimeException("Illegal confirm code");
+            throw new ConfirmException.IllegalCode(messages);
         }
     }
 
     void verifyForPayload(Confirm confirm, String md5Code) {
-        if (md5Code == null && !confirm.isConfirmed())
-            throw new EntityNotFoundException("Confirm does not exist");
         if (md5Code != null && !matches(confirm.getCode(), md5Code))
-            throw new EntityNotFoundException("Illegal confirm code");
+            throw new ConfirmException.IllegalCode(messages);
+        if (md5Code == null && !confirm.isConfirmed())
+            throw new AccessDeniedException("");
     }
 
     boolean matches(String code, String md5Code) {
@@ -142,7 +142,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     void verifyForResend(Confirm confirm) {
         if (confirm.getAttempts() <= 0)
-            throw new EntityNotFoundException("Confirm does not exist");
+            throw new ConfirmException.Attempt(messages);
     }
 
 
