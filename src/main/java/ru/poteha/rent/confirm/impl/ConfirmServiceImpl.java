@@ -132,7 +132,7 @@ public class ConfirmServiceImpl implements ConfirmService {
     void verifyForPayload(Confirm confirm, String md5Code) {
         if (md5Code == null && !confirm.isConfirmed())
             throw new EntityNotFoundException("Confirm does not exist");
-        if (!matches(confirm.getCode(), md5Code))
+        if (md5Code != null && !matches(confirm.getCode(), md5Code))
             throw new EntityNotFoundException("Illegal confirm code");
     }
 
