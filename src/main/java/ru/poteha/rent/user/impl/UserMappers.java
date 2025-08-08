@@ -21,7 +21,7 @@ class UserMappers implements UserMapper {
     User fromCreate(UserCreate userCreate) {
         var user = new User();
         user.setAuthorities(List.of(Role.RENTER));
-        user.setPassword(userCreate.getPassword());
+        user.setPassword("{noop}" + userCreate.getPassword());
         user.setUsername(userCreate.getEmail());
         user.setEnabled(true);
         return user;
