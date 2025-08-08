@@ -75,7 +75,7 @@ public class UserController {
             method = RequestMethod.DELETE,
             description = "Удаление пользователя",
             tags = {"Пользователи", "Админка: Пользователи"},
-            authorize = "hasRole('ADMIN') or (#id == principal)"
+            authorize = "hasAuthority('ADMIN') or (#id == principal)"
     )
     void userDelete(@PathVariable UUID id) {
         userService.deleteUser(id, false);
@@ -89,7 +89,7 @@ public class UserController {
             method = RequestMethod.PUT,
             description = "Установить/сменить пароль",
             tags = {"Пользователи", "Админка: Пользователи"},
-            authorize = "hasRole('ADMIN') or (#id == principal)"
+            authorize = "hasAuthority('ADMIN') or (#id == principal)"
     )
     ConfirmShort changePassword(@PathVariable UUID id,
                                 @RequestHeader("Origin") URI origin,

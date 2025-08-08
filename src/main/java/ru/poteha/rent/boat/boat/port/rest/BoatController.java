@@ -31,7 +31,7 @@ public class BoatController {
             method = RequestMethod.POST,
             description = "Создание",
             tags = "Лодки",
-            authorize = "hasRole('OWNER')"
+            authorize = "hasAuthority('OWNER')"
     )
     void create(@AuthenticationDetails Supplier<Auth> auth, @RequestBody @Valid BoatCreate request) {
         boatService.createBoat(auth.get().getUser(), request);
