@@ -1,30 +1,35 @@
 package ru.poteha.rent.confirm.model;
 
-import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.ErrorResponseException;
 
-public class ConfirmException extends ResponseStatusException {
-    private ConfirmException(HttpStatusCode status, String reason) {
-        super(status, reason);
+public class ConfirmException extends ErrorResponseException {
+    private ConfirmException(HttpStatusCode status) {
+        super(status);
     }
 
-    public static class Expired extends ConfirmException {
-        public Expired(MessageSourceAccessor accessor, Object... args) {
-            super(HttpStatus.CONFLICT, accessor.getMessage("ConfirmService.expired", args));
+    public static class ExpiredAt extends ConfirmException {
+        public ExpiredAt() {
+            super(HttpStatus.BAD_REQUEST);
         }
     }
 
-    public static class Attempt extends ConfirmException {
-        public Attempt(MessageSourceAccessor accessor, Object... args) {
-            super(HttpStatus.CONFLICT, accessor.getMessage("ConfirmService.attempt", args));
+    public static class NoAttempts extends ConfirmException {
+        public NoAttempts() {
+            super(HttpStatus.BAD_REQUEST);
         }
     }
 
     public static class IllegalCode extends ConfirmException {
-        public IllegalCode(MessageSourceAccessor accessor, Object... args) {
-            super(HttpStatus.CONFLICT, accessor.getMessage("ConfirmService.illegalCode", args));
+        public IllegalCode() {
+            super(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    public static class NotConfirm extends ConfirmException {
+        public NotConfirm() {
+            super(HttpStatus.BAD_REQUEST);
         }
     }
 }

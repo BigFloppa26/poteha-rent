@@ -2,11 +2,9 @@ package ru.poteha.rent.confirm.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import ru.poteha.rent.confirm.ConfirmRepository;
@@ -30,7 +28,6 @@ import static org.springframework.util.DigestUtils.*;
 public class ConfirmServiceImpl implements ConfirmService {
     private final NotificationService notificationService;
     private final ConfirmRepository confirmRepository;
-    private final MessageSourceAccessor messages;
     private final ConfirmMappers confirmMapper;
     private final FeatureToggle featureToggle;
     private final ObjectMapper objectMapper;
@@ -42,7 +39,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public <T> T getPayload(UUID id, String md5Code, Class<T> cls) {
-        var confirm = confirmRepository.findById(id).orElseThrow(() -> new AccessDeniedException(""));
+        var confirm = confirmRepository.findById(id).orElseThrow(ConfirmException.NotConfirm::new);
         verifyForPayload(confirm, md5Code);
         var payload = objectMapper.convertValue(confirm.getPayload(), cls);
         confirmRepository.delete(confirm);
@@ -56,7 +53,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     @Override
     public ConfirmShort resend(UUID id) {
-        var confirm = confirmRepository.findById(id).orElseThrow(() -> new AccessDeniedException(""));
+        var confirm = confirmRepository.findById(id).orElseThrow(ConfirmException.NotConfirm::new);
         verifyForResend(confirm);
 
         confirm.setAttempts(attempts);
@@ -116,24 +113,21 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     void verifyForConsume(Confirm confirm, String code) {
         if (confirm.getModified().plus(expires).isBefore(LocalDateTime.now()))
-            throw new ConfirmException.Expired(messages);
+            throw new ConfirmException.ExpiredAt();
 
         if (!confirm.getCode().equals(code)) {
-            if (confirm.getAttempts() <= 0) {
-                throw new ConfirmException.Attempt(messages);
-            }
-
+            verifyForResend(confirm);
             confirm.setAttempts((confirm.getAttempts() - 1));
             confirmRepository.saveAndFlush(confirm);
-            throw new ConfirmException.IllegalCode(messages);
+            throw new ConfirmException.IllegalCode();
         }
     }
 
     void verifyForPayload(Confirm confirm, String md5Code) {
         if (md5Code != null && !matches(confirm.getCode(), md5Code))
-            throw new ConfirmException.IllegalCode(messages);
+            throw new ConfirmException.IllegalCode();
         if (md5Code == null && !confirm.isConfirmed())
-            throw new AccessDeniedException("");
+            throw new ConfirmException.NotConfirm();
     }
 
     boolean matches(String code, String md5Code) {
@@ -142,7 +136,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     void verifyForResend(Confirm confirm) {
         if (confirm.getAttempts() <= 0)
-            throw new ConfirmException.Attempt(messages);
+            throw new ConfirmException.NoAttempts();
     }
 
 
