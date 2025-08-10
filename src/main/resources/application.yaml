@@ -73,4 +73,4 @@ management:
   metrics:
     distribution:
       percentiles-histogram:
-        "[http.server.request]": true
+        http.server.request: true
