@@ -33,7 +33,6 @@ import static ru.poteha.rent.confirm.ConfirmTestDataFactory.*;
         controllers = {
                 ConfirmController.class
         },
-
         includeFilters = {
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.confirm.*"),
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.context.web.*"),
