@@ -13,8 +13,9 @@ public class ConfirmTestDataFactory {
 
     public static final UUID CONFIRM_ID = UUID.fromString("6324b67f-2e67-48d4-b157-9c99484e1058");
 
-    public static Confirm confirm() {
+    public static Confirm confirm(boolean confirmed) {
         var confirm = new Confirm();
+        confirm.setConfirmed(confirmed);
         confirm.setId(CONFIRM_ID);
         confirm.setCode("11111");
         confirm.setAttempts(3);
@@ -27,15 +28,13 @@ public class ConfirmTestDataFactory {
         var incorrectConfirmCode = new ConfirmCode();
         incorrectConfirmCode.setId(CONFIRM_ID);
         incorrectConfirmCode.setCode("11111");
-        ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.writeValueAsBytes(incorrectConfirmCode);
+        return new ObjectMapper().writeValueAsBytes(incorrectConfirmCode);
     }
 
     public static byte[] incorrectConfirmCode() throws JsonProcessingException {
         var incorrectConfirmCode = new ConfirmCode();
         incorrectConfirmCode.setId(CONFIRM_ID);
         incorrectConfirmCode.setCode("22222");
-        ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.writeValueAsBytes(incorrectConfirmCode);
+        return new ObjectMapper().writeValueAsBytes(incorrectConfirmCode);
     }
 }

@@ -16,7 +16,7 @@ import static org.springframework.util.DigestUtils.*;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ConfirmMappers implements ConfirmMapper {
+class ConfirmMappers implements ConfirmMapper {
     private final static String CONFIRM_LINK = "%s?confirmId=%s&encrypt=%s";
 
     @Override

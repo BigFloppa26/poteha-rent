@@ -70,14 +70,13 @@ public class ConfirmControllerTest {
 
     @Test
     public void successfulConsume() throws Exception {
-        Confirm confirm = confirm();
-        Mockito.when(confirmRepository.save(confirm)).thenReturn(confirm);
-        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm));
+        Mockito.when(confirmRepository.save(Mockito.any(Confirm.class))).thenReturn(confirm(true));
+        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(true)));
         mockMvc.perform(
                         MockMvcRequestBuilders.put("/confirm/consume")
                                 .content(correctConfirmCode())
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-                ).andDo(print())
+                )
                 .andExpectAll(
                         MockMvcResultMatchers.status().isOk(),
                         MockMvcResultMatchers.jsonPath("$.confirmed").value("true")
@@ -86,14 +85,13 @@ public class ConfirmControllerTest {
 
     @Test
     public void unsuccessfulConsume() throws Exception {
-        Confirm confirm = confirm();
-        Mockito.when(confirmRepository.save(confirm)).thenReturn(confirm);
-        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm));
+        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(true)));
+        Mockito.when(confirmRepository.save(confirm(true))).thenReturn(confirm(true));
         mockMvc.perform(
                         MockMvcRequestBuilders.put("/confirm/consume")
                                 .content(incorrectConfirmCode())
                                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-                ).andDo(print())
+                )
                 .andExpectAll(
                         MockMvcResultMatchers.status().is4xxClientError(),
                         MockMvcResultMatchers.jsonPath("$.detail").value("Неверный код подтверждения")
@@ -102,25 +100,29 @@ public class ConfirmControllerTest {
 
     @Test
     public void successfulResend() throws Exception {
-        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm()));
+        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(false)));
         mockMvc.perform(
                         MockMvcRequestBuilders.put("/confirm/resend").
                                 queryParam("confirmId", CONFIRM_ID.toString())
                 )
-                .andExpect(
-                        MockMvcResultMatchers.status().isOk()
+                .andExpectAll(
+                        MockMvcResultMatchers.status().isOk(),
+                        MockMvcResultMatchers.jsonPath("$.confirmed").value("true"),
+                        MockMvcResultMatchers.jsonPath("$.attempts").value(3)
                 );
+
     }
 
     @Test
-    public void unsuccessfulConfirm() throws Exception {
-        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm()));
+    public void unsuccessfulResend() throws Exception {
+        Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(false)));
         mockMvc.perform(
                         MockMvcRequestBuilders.put("/confirm/resend")
                                 .queryParam("confirmId", UUID.randomUUID().toString())
                 )
-                .andExpect(
-                        MockMvcResultMatchers.status().is4xxClientError()
+                .andExpectAll(
+                        MockMvcResultMatchers.status().is4xxClientError(),
+                        MockMvcResultMatchers.jsonPath("$.title").value("Bad Request")
                 );
     }
 }
