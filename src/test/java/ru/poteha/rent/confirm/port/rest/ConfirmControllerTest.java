@@ -25,7 +25,6 @@ import ru.poteha.rent.user.UserService;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static ru.poteha.rent.confirm.ConfirmTestDataFactory.*;
 
 @Slf4j
