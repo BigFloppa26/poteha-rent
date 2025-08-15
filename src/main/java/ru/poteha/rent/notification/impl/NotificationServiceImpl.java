@@ -58,7 +58,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public NotificationDetail getDetailById(UUID id) {
-        return notificationRepository.findById(id).map(notificationMapper::toDetail).orElseThrow(EntityNotFoundException::new);
+        return notificationRepository.findById(id).map(notificationMapper::toDetail).orElseThrow(NotificationException.NotFound::new);
     }
 
     @Async
