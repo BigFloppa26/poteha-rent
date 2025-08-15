@@ -29,4 +29,9 @@ public class FeatureMappers implements FeatureMapper {
         feature.setId(model.getId());
         return feature;
     }
+
+    @Override
+    public void updateFeature(Feature feature, FeatureChange model) {
+
+    }
 }

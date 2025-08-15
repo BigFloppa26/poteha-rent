@@ -8,4 +8,6 @@ public interface FeatureMapper {
     FeatureShort toShort(Feature feature);
 
     Feature fromChange(FeatureChange model);
+
+    void updateFeature(Feature feature, FeatureChange model);
 }

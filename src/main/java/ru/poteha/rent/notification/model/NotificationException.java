@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.web.ErrorResponseException;
 
 public class NotificationException extends ErrorResponseException {
-    public NotificationException(HttpStatusCode status) {
+    private NotificationException(HttpStatusCode status) {
         super(status);
     }
 

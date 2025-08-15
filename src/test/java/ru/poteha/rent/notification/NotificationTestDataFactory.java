@@ -1,4 +1,4 @@
-package ru.poteha.rent.notification.port.rest;
+package ru.poteha.rent.notification;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

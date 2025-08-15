@@ -4,10 +4,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
 import ru.poteha.rent.confirm.model.ConfirmCode;
-import ru.poteha.rent.notification.port.rest.NotificationTestDataFactory;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import static ru.poteha.rent.notification.NotificationTestDataFactory.notification;
 
 public class ConfirmTestDataFactory {
 
@@ -19,7 +20,7 @@ public class ConfirmTestDataFactory {
         confirm.setId(CONFIRM_ID);
         confirm.setCode("11111");
         confirm.setAttempts(3);
-        confirm.setNotification(NotificationTestDataFactory.notification());
+        confirm.setNotification(notification());
         confirm.setModified(LocalDateTime.now());
         return confirm;
     }

@@ -25,8 +25,7 @@ import ru.poteha.rent.user.UserService;
 import java.util.*;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static ru.poteha.rent.notification.port.rest.NotificationTestDataFactory.*;
+import static ru.poteha.rent.notification.NotificationTestDataFactory.*;
 
 @Slf4j
 @WebMvcTest(
@@ -70,13 +69,12 @@ public class NotificationControllerTest {
     public void successfulSend() throws Exception {
         Mockito.when(notificationRepository.save(any(Notification.class))).thenReturn(notification());
         mockMvc.perform(
-                        MockMvcRequestBuilders.post("/notification")
-                                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                                .content(notificationCreate(true))
-                ).
-                andDo(print())
-                .andExpect(
-                        MockMvcResultMatchers.status().isOk());
+                MockMvcRequestBuilders.post("/notification")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content(notificationCreate(true))
+        ).andExpect(
+                MockMvcResultMatchers.status().isOk()
+        );
     }
 
     @Test
@@ -84,14 +82,13 @@ public class NotificationControllerTest {
     public void unsuccessfulSend() throws Exception {
         Mockito.when(notificationRepository.save(any())).thenReturn(notification());
         mockMvc.perform(
-                        MockMvcRequestBuilders.post("/notification")
-                                .content(notificationCreate(false))
-                                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                )
-                .andExpectAll(
-                        MockMvcResultMatchers.status().isBadRequest(),
-                        MockMvcResultMatchers.jsonPath("$.detail").value("Ошибка валидации")
-                );
+                MockMvcRequestBuilders.post("/notification")
+                        .content(notificationCreate(false))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+        ).andExpectAll(
+                MockMvcResultMatchers.status().isBadRequest(),
+                MockMvcResultMatchers.jsonPath("$.detail").value("Ошибка валидации")
+        );
     }
 
     @Test
@@ -99,10 +96,10 @@ public class NotificationControllerTest {
     public void successfulSearchNotificationById() throws Exception {
         Mockito.when(notificationRepository.findById(Mockito.any())).thenReturn(Optional.of(notification()));
         mockMvc.perform(
-                        MockMvcRequestBuilders.get("/notification/" + UUID.randomUUID()))
-                .andExpectAll(
-                        MockMvcResultMatchers.status().isOk()
-                );
+                MockMvcRequestBuilders.get("/notification/" + UUID.randomUUID())
+        ).andExpectAll(
+                MockMvcResultMatchers.status().isOk()
+        );
     }
 
     @Test
@@ -110,9 +107,10 @@ public class NotificationControllerTest {
     public void unsuccessfulSearchNotificationById() throws Exception {
         Mockito.when(notificationRepository.findById(Mockito.any())).thenReturn(Optional.empty());
         mockMvc.perform(
-                        MockMvcRequestBuilders.get("/notification/" + UUID.randomUUID())
-                )
-                .andExpectAll(MockMvcResultMatchers.status().isNotFound(),
-                        MockMvcResultMatchers.jsonPath("$.title").value("Not Found"));
+                MockMvcRequestBuilders.get("/notification/" + UUID.randomUUID())
+        ).andExpectAll(
+                MockMvcResultMatchers.status().isNotFound(),
+                MockMvcResultMatchers.jsonPath("$.title").value("Not Found")
+        );
     }
 }
