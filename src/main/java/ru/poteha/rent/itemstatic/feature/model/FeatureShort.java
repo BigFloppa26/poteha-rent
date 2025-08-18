@@ -9,6 +9,7 @@ import java.util.UUID;
 @Getter
 public class FeatureShort {
     private UUID id;
+    private String key;
     private boolean flag;
     private boolean required;
 }

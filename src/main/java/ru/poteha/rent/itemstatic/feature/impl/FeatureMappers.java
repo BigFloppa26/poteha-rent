@@ -12,26 +12,20 @@ import ru.poteha.rent.itemstatic.feature.model.FeatureShort;
 @Component
 @RequiredArgsConstructor
 public class FeatureMappers implements FeatureMapper {
+
     @Override
     public FeatureShort toShort(Feature feature) {
         var target = new FeatureShort();
         target.setRequired(feature.isRequired());
         target.setFlag(feature.isFlag());
+        target.setKey(feature.getKey());
         target.setId(feature.getId());
         return target;
     }
 
-    @Override
-    public Feature fromChange(FeatureChange model) {
-        var feature = new Feature();
+    public void updateFeature(Feature feature, String key, boolean flag) {
         feature.setRequired(false);
-        feature.setFlag(model.isFlag());
-        feature.setId(model.getId());
-        return feature;
-    }
-
-    @Override
-    public void updateFeature(Feature feature, FeatureChange model) {
-
+        feature.setFlag(flag);
+        feature.setKey(key);
     }
 }

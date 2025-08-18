@@ -97,7 +97,7 @@ public class UserController {
                                 @RequestBody @Valid ChangePassword request) {
         var user = auth.get().getUser();
 
-        var feature = featureToggle.isEnabled("PWD_CHANGE", "PWD_CHANGE-" + user.getUsername());
+        var feature = featureToggle.isEnabled("PWD_CHANGE", user.getUsername());
         return confirmService.generateAndSend(feature, () -> {
             var confirm = new ConfirmCreate(origin + "/user/%s/password".formatted(id), request);
             confirm.setNotification(NotificationCreate.builder()
