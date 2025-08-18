@@ -4,11 +4,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import ru.poteha.rent.itemstatic.feature.impl.jpa.Feature;
 
-public interface FeatureToggle extends JpaRepository<Feature, String> {
+import java.util.UUID;
 
-    @Query("select flag from Feature where id in (:id) order by length(id) desc limit 1")
+public interface FeatureToggle extends JpaRepository<Feature, UUID> {
+
+    @Query("select flag from Feature where key in (:id) order by length(key) desc limit 1")
     boolean isEnabled(String... id);
 
-    @Query("select flag from Feature where id = :id")
+    @Query("select flag from Feature where key = :id")
     boolean isEnabled(String id);
 }

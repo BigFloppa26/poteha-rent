@@ -3,10 +3,12 @@ package ru.poteha.rent.itemstatic.feature.model;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Setter
 @Getter
 public class FeatureShort {
-    private String id;
+    private UUID id;
     private boolean flag;
     private boolean required;
 }
