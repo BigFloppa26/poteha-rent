@@ -23,7 +23,7 @@ public class SupportDiscussController {
     @ApiOperation(
             path = "/{requestId}/discuss",
             method = RequestMethod.GET,
-            description = "Обсужение по обращению",
+            description = "Обсуждение по обращению",
             tags = "Поддержка"
     )
     PagedModel<SupportDiscussShort> supportDiscuss(@PathVariable UUID requestId,
