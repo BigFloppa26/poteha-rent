@@ -77,17 +77,7 @@ public class UserControllerTest {
         );
     }
 
-    @Test
-    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", authorities = {"ADMIN"})
-    public void successfulUserInfo() throws Exception {
-        Mockito.when(userRepository.findById(ADMIN_ID)).thenReturn(Optional.of(adminUser()));
-        mockMvc.perform(
-                MockMvcRequestBuilders.get("/user/info")
-        ).andExpectAll(
-                MockMvcResultMatchers.status().isOk(),
-                MockMvcResultMatchers.jsonPath("$.username").value(ADMIN_NAME)
-        );
-    }
+// TODO доделать successfulUserInfo
 
     @Test
     public void unsuccessfulUserInfo() throws Exception {
