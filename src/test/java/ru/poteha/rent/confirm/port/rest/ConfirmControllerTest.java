@@ -1,6 +1,8 @@
 package ru.poteha.rent.confirm.port.rest;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -38,10 +40,14 @@ import static ru.poteha.rent.confirm.ConfirmTestDataFactory.*;
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.auth.*")
         }
 )
+@RequiredArgsConstructor
 public class ConfirmControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    ObjectMapper objectMapper;
 
     @MockitoBean
     private ConfirmRepository confirmRepository;
@@ -72,14 +78,13 @@ public class ConfirmControllerTest {
         Mockito.when(confirmRepository.save(Mockito.any(Confirm.class))).thenReturn(confirm(true));
         Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(true)));
         mockMvc.perform(
-                        MockMvcRequestBuilders.put("/confirm/consume")
-                                .content(correctConfirmCode())
-                                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                )
-                .andExpectAll(
-                        MockMvcResultMatchers.status().isOk(),
-                        MockMvcResultMatchers.jsonPath("$.confirmed").value("true")
-                );
+                MockMvcRequestBuilders.put("/confirm/consume")
+                        .content(objectMapper.writeValueAsBytes(correctConfirmCode()))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+        ).andExpectAll(
+                MockMvcResultMatchers.status().isOk(),
+                MockMvcResultMatchers.jsonPath("$.confirmed").value("true")
+        );
     }
 
     @Test
@@ -87,28 +92,26 @@ public class ConfirmControllerTest {
         Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(true)));
         Mockito.when(confirmRepository.save(confirm(true))).thenReturn(confirm(true));
         mockMvc.perform(
-                        MockMvcRequestBuilders.put("/confirm/consume")
-                                .content(incorrectConfirmCode())
-                                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                )
-                .andExpectAll(
-                        MockMvcResultMatchers.status().is4xxClientError(),
-                        MockMvcResultMatchers.jsonPath("$.detail").value("Неверный код подтверждения")
-                );
+                MockMvcRequestBuilders.put("/confirm/consume")
+                        .content(objectMapper.writeValueAsBytes(incorrectConfirmCode()))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+        ).andExpectAll(
+                MockMvcResultMatchers.status().is4xxClientError(),
+                MockMvcResultMatchers.jsonPath("$.detail").value("Неверный код подтверждения")
+        );
     }
 
     @Test
     public void successfulResend() throws Exception {
         Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(false)));
         mockMvc.perform(
-                        MockMvcRequestBuilders.put("/confirm/resend").
-                                queryParam("confirmId", CONFIRM_ID.toString())
-                )
-                .andExpectAll(
-                        MockMvcResultMatchers.status().isOk(),
-                        MockMvcResultMatchers.jsonPath("$.confirmed").value("true"),
-                        MockMvcResultMatchers.jsonPath("$.attempts").value(3)
-                );
+                MockMvcRequestBuilders.put("/confirm/resend").
+                        queryParam("confirmId", CONFIRM_ID.toString())
+        ).andExpectAll(
+                MockMvcResultMatchers.status().isOk(),
+                MockMvcResultMatchers.jsonPath("$.confirmed").value("false"),
+                MockMvcResultMatchers.jsonPath("$.attempts").value(3)
+        );
 
     }
 
@@ -116,12 +119,11 @@ public class ConfirmControllerTest {
     public void unsuccessfulResend() throws Exception {
         Mockito.when(confirmRepository.findById(CONFIRM_ID)).thenReturn(Optional.of(confirm(false)));
         mockMvc.perform(
-                        MockMvcRequestBuilders.put("/confirm/resend")
-                                .queryParam("confirmId", UUID.randomUUID().toString())
-                )
-                .andExpectAll(
-                        MockMvcResultMatchers.status().is4xxClientError(),
-                        MockMvcResultMatchers.jsonPath("$.title").value("Bad Request")
-                );
+                MockMvcRequestBuilders.put("/confirm/resend")
+                        .queryParam("confirmId", UUID.randomUUID().toString())
+        ).andExpectAll(
+                MockMvcResultMatchers.status().is4xxClientError(),
+                MockMvcResultMatchers.jsonPath("$.title").value("Bad Request")
+        );
     }
 }

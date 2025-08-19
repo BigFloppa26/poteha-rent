@@ -78,7 +78,9 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public void deleteUser(UUID userId, boolean isAuth) {
-        userRepository.deleteById(userId);
+        userRepository.findById(userId).ifPresentOrElse(userRepository::delete, () -> {
+            throw new UserException.NotFound();
+        });
     }
 
     @Override

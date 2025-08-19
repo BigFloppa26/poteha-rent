@@ -113,7 +113,7 @@ public class UserController {
     @ApiOperation(
             path = "/{id}/password",
             method = RequestMethod.GET,
-            description = "Подтвержение: Установить/сменить пароль",
+            description = "Подтверждение: Установить/сменить пароль",
             tags = "Пользователи",
             authorize = "permitAll()"
     )
@@ -150,7 +150,7 @@ public class UserController {
     @ApiOperation(
             path = "/create",
             method = RequestMethod.GET,
-            description = "Подтвержение: Создание/Регистрация пользователя",
+            description = "Подтверждение: Создание/Регистрация пользователя",
             tags = "Пользователи",
             authorize = "permitAll()"
     )

@@ -2,6 +2,7 @@ package ru.poteha.rent.user;
 
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.Role;
+import ru.poteha.rent.user.model.UserModify;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,4 +46,9 @@ public class UserTestDataFactory {
         return target;
     }
 
+    public static UserModify.ChangePassword changePassword() {
+        var target = new UserModify.ChangePassword();
+        target.setNewPassword("password");
+        return target;
+    }
 }
