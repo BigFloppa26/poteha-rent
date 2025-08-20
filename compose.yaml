@@ -9,6 +9,13 @@ services:
     env_file:
       - .env
 
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    env_file:
+      - .env
+
   backend:
     build: .
     ports:
@@ -19,3 +26,4 @@ services:
       replicas: 3
     depends_on:
       - postgres
+      - redis

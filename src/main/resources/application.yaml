@@ -13,6 +13,11 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
+  data:
+    redis:
+      repositories.enabled: false
+      url: ${REDIS_URL}
+
   security:
     oauth2:
       client:
@@ -50,10 +55,6 @@ spring:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
     ssl.enabled: true
-
-cache:
-  embedded:
-    options: 6h
 
 server:
   port: 8080
