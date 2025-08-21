@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -16,6 +17,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.impl.jpa.Notification;
@@ -24,10 +26,9 @@ import ru.poteha.rent.notification.model.*;
 
 import java.io.IOException;
 import java.io.StringWriter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -35,6 +36,7 @@ import java.util.function.Function;
 @Service
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
+    private final Map<UUID, SseEmitter> localEmitters = new ConcurrentHashMap<>();
 
     private final JavaMailSender mailSender;
 
@@ -82,6 +84,30 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void sendAsync(NotificationCreate model) {
         this.sendAsync(model, notification -> log.trace("Notification: {}", notification));
+    }
+
+    //
+    //  SSE
+    //
+
+    @Override
+    public SseEmitter registerEmitter(UUID userId, SseEmitter emitter) {
+        localEmitters.put(userId, emitter);
+        emitter.onCompletion(() -> removeEmitter(userId));
+        emitter.onTimeout(() -> removeEmitter(userId));
+        return emitter;
+    }
+
+    @Override
+    public void broadcastEmitters(BiConsumer<UUID, SseEmitter> consume) {
+        localEmitters.forEach(consume);
+    }
+
+    @Override
+    public void removeEmitter(UUID userId) {
+        var emitter = localEmitters.remove(userId);
+        if (emitter != null)
+            emitter.complete();
     }
 
     //
