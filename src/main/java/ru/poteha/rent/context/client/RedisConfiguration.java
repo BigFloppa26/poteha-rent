@@ -20,10 +20,19 @@ public class RedisConfiguration {
     RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         var template = new RedisTemplate<String, Object>();
         template.setConnectionFactory(connectionFactory);
-        template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new Jackson2JsonRedisSerializer<>(Object.class));
-        template.setHashKeySerializer(new StringRedisSerializer());
-        template.setHashValueSerializer(new Jackson2JsonRedisSerializer<>(Object.class));
+        template.setEnableTransactionSupport(true);
+
+        //  Сериализатор ключей
+        var stringSerializer = new StringRedisSerializer();
+        template.setHashKeySerializer(stringSerializer);
+        template.setKeySerializer(stringSerializer);
+
+        //  Сериализатор для значений
+        var jsonSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
+        template.setHashValueSerializer(jsonSerializer);
+        template.setValueSerializer(jsonSerializer);
+
+        template.afterPropertiesSet();
         return template;
     }
 
