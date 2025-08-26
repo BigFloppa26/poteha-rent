@@ -56,7 +56,7 @@ public class SupportRequestControllerTest {
     @Test
     @WithMockUser(username = "c6a32f28-d9f3-4604-a1dc-f4ac1c89c6cc", authorities = "RENTER")
     public void successfulCreateRequest() throws Exception {
-        Mockito.when(supportRequestRepository.saveAndFlush(Mockito.any())).thenReturn(supportRequest());
+        Mockito.when(supportRequestRepository.save(Mockito.any())).thenReturn(supportRequest());
         mockMvc.perform(
                 MockMvcRequestBuilders.post("/support")
                         .content(bytesCorrectSupportRequestCreate(true))
