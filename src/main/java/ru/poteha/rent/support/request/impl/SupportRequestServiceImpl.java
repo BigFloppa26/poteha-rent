@@ -1,13 +1,19 @@
 package ru.poteha.rent.support.request.impl;
 
+import jakarta.persistence.criteria.JoinType;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.support.request.SupportRequestRepository;
 import ru.poteha.rent.support.request.SupportRequestService;
+import ru.poteha.rent.support.request.impl.jpa.SupportRequest_;
 import ru.poteha.rent.support.request.model.SupportRequestCreate;
 import ru.poteha.rent.support.request.model.SupportRequestShort;
+import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.util.UUID;
 
@@ -20,9 +26,15 @@ public class SupportRequestServiceImpl implements SupportRequestService {
     private final SupportRequestRepository requestRepository;
 
     @Override
-    @Transactional
+    public Page<SupportRequestShort> search(UUID userId, Pageable pageable) {
+        return requestRepository.findAll((root, query, builder) -> {
+            root.fetch(SupportRequest_.AUTHOR, JoinType.LEFT);
+            return builder.and(builder.equal(root.get(SupportRequest_.AUTHOR).get(User_.ID), userId));
+        }, pageable).map(requestMapper::toShort);
+    }
+
+    @Override
     public SupportRequestShort createSupportRequest(SupportRequestCreate request, UUID userId) {
-        var supportRequest = requestRepository.saveAndFlush(requestMapper.fromCreate(request, userId));
-        return requestMapper.toShort(supportRequest);
+        return requestMapper.toShort(requestRepository.save(requestMapper.fromCreate(request, userId)));
     }
 }
