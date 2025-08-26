@@ -32,7 +32,7 @@ public class SupportRequestController {
             tags = "Поддержка"
     )
     PagedModel<SupportRequestShort> search(@AuthenticationPrincipal UUID userId, @ParameterObject Pageable page) {
-        return null;
+        return new PagedModel<>(supportRequestService.search(userId, page));
     }
 
     @ApiOperation(

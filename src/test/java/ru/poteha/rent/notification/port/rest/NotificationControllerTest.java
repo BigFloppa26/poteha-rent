@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -63,6 +64,9 @@ public class NotificationControllerTest {
 
     @MockitoBean
     JavaMailSender mailSender;
+
+    @MockitoBean
+    RedisTemplate redisTemplate;
 
     @Test
     @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", roles = {"ADMIN"})
