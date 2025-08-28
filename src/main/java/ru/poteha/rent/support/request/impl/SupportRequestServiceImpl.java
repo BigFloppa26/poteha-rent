@@ -1,18 +1,18 @@
 package ru.poteha.rent.support.request.impl;
 
 import jakarta.persistence.criteria.JoinType;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.support.request.SupportRequestRepository;
 import ru.poteha.rent.support.request.SupportRequestService;
 import ru.poteha.rent.support.request.impl.jpa.SupportRequest_;
 import ru.poteha.rent.support.request.model.SupportRequestCreate;
+import ru.poteha.rent.support.request.model.SupportRequestException;
 import ru.poteha.rent.support.request.model.SupportRequestShort;
+import ru.poteha.rent.support.request.model.SupportRequestStatus;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.util.UUID;
@@ -36,5 +36,12 @@ public class SupportRequestServiceImpl implements SupportRequestService {
     @Override
     public SupportRequestShort createSupportRequest(SupportRequestCreate request, UUID userId) {
         return requestMapper.toShort(requestRepository.save(requestMapper.fromCreate(request, userId)));
+    }
+
+    @Override
+    public void closeRequest(UUID userId, UUID requestId) {
+        var request = requestRepository.findById(requestId).orElseThrow(SupportRequestException.NotFound::new);
+        request.setStatus(SupportRequestStatus.CLOSED);
+        requestRepository.save(request);
     }
 }

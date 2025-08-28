@@ -7,10 +7,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.support.request.SupportRequestService;
 import ru.poteha.rent.support.request.model.SupportRequestCreate;
@@ -43,5 +40,15 @@ public class SupportRequestController {
     SupportRequestShort createRequest(@AuthenticationPrincipal UUID userId,
                                       @RequestBody @Valid SupportRequestCreate request) {
         return supportRequestService.createSupportRequest(request, userId);
+    }
+
+    @ApiOperation(
+            path = "/{requestId}/close",
+            method = RequestMethod.PUT,
+            description = "Закрыть обращение",
+            tags = "Поддержка"
+    )
+    void closeRequest(@AuthenticationPrincipal UUID userId, @PathVariable UUID requestId) {
+        supportRequestService.closeRequest(userId, requestId);
     }
 }

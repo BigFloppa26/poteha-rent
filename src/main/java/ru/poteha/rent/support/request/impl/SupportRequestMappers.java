@@ -11,6 +11,7 @@ import ru.poteha.rent.support.request.model.SupportRequestShort;
 import ru.poteha.rent.support.request.model.SupportRequestStatus;
 import ru.poteha.rent.user.impl.jpa.User;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Slf4j
@@ -36,7 +37,7 @@ public class SupportRequestMappers implements SupportRequestMapper {
         requestShort.setTitle(request.getTitle());
         requestShort.setId(request.getId());
         requestShort.setStatus(request.getStatus());
-        requestShort.setCreated(request.getCreated());
+        requestShort.setCreated(LocalDateTime.now());
         return requestShort;
     }
 }
