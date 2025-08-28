@@ -12,4 +12,6 @@ public interface SupportRequestService {
     SupportRequestShort createSupportRequest(SupportRequestCreate supportRequest, UUID userId);
 
     Page<SupportRequestShort> search(UUID userId, Pageable pageable);
+
+    void closeRequest(UUID userId, UUID requestId);
 }
