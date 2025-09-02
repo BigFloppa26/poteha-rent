@@ -1,4 +1,4 @@
-package ru.poteha.rent.context.client;
+package ru.poteha.rent.context.redis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +17,11 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 @RequiredArgsConstructor
 public class RedisConfiguration {
+
+    @Bean
+    RedisSubscriberListener redisSubscriberListener(RedisMessageListenerContainer container, ObjectMapper mapper) {
+        return new RedisSubscriberListener(container, new Jackson2JsonRedisSerializer<>(mapper, Object.class));
+    }
 
     @Bean
     RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory, ObjectMapper mapper) {
