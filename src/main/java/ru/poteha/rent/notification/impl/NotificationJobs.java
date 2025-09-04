@@ -2,7 +2,6 @@ package ru.poteha.rent.notification.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -21,7 +20,6 @@ import java.util.UUID;
 public class NotificationJobs {
 
     private final NotificationRepository notificationRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final NotificationService notificationService;
 
     @Scheduled(cron = "0 0 0 1 1/3 *")
@@ -29,16 +27,6 @@ public class NotificationJobs {
         notificationRepository.delete((root, query, builder) -> {
             log.debug("Удаление писем старше 3-ёх месяцев");
             return builder.lessThan(root.get(Notification_.CREATED), LocalDateTime.now().minusMonths(3));
-        });
-    }
-
-    @Scheduled(scheduler = "statefulScheduler", cron = "*/10 * * * * *")
-    public void broadcastNotify() {
-        notificationService.broadcastEmitters((userId, sseEmitter) -> {
-            // TODO реализовать TTL
-            var notify = redisTemplate.opsForList().rightPop("notify:%s".formatted(userId));
-            if (notify != null)
-                broadcast(sseEmitter, userId, notify);
         });
     }
 
