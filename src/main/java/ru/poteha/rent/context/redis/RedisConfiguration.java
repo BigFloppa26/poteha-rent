@@ -9,7 +9,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Slf4j
@@ -19,35 +20,39 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 public class RedisConfiguration {
 
     @Bean
-    RedisSubscriberListener redisSubscriberListener(RedisMessageListenerContainer container, ObjectMapper mapper) {
-        return new RedisSubscriberListener(container, new Jackson2JsonRedisSerializer<>(mapper, Object.class));
+    RedisSubscriberListener redisSubscriberListener(RedisMessageListenerContainer container, RedisSerializer<Object> serializer) {
+        return new RedisSubscriberListener(container, serializer);
     }
 
     @Bean
-    RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory, ObjectMapper mapper) {
+    RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory, RedisSerializer<Object> serializer) {
         var template = new RedisTemplate<String, Object>();
-        template.setConnectionFactory(connectionFactory);
         template.setEnableTransactionSupport(true);
+        template.setConnectionFactory(factory);
 
         //  Сериализатор ключей
         var stringSerializer = new StringRedisSerializer();
         template.setHashKeySerializer(stringSerializer);
         template.setKeySerializer(stringSerializer);
 
-        //  Сериализатор для значений
-        var jsonSerializer = new Jackson2JsonRedisSerializer<>(mapper, Object.class);
-        template.setHashValueSerializer(jsonSerializer);
-        template.setValueSerializer(jsonSerializer);
+        //  Сериализатор значений
+        template.setHashValueSerializer(serializer);
+        template.setValueSerializer(serializer);
 
         template.afterPropertiesSet();
         return template;
     }
 
     @Bean
-    RedisMessageListenerContainer messageListenerContainer(RedisConnectionFactory connectionFactory) {
+    RedisMessageListenerContainer messageListenerContainer(RedisConnectionFactory factory) {
         var container = new RedisMessageListenerContainer();
-        container.setConnectionFactory(connectionFactory);
+        container.setConnectionFactory(factory);
         return container;
+    }
+
+    @Bean
+    RedisSerializer<Object> redisSerializer(ObjectMapper mapper) {
+        return new GenericJackson2JsonRedisSerializer(mapper);
     }
 
 }

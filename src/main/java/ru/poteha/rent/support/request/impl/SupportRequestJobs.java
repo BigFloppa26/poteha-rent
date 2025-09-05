@@ -13,7 +13,7 @@ import static ru.poteha.rent.support.request.model.SupportRequestStatus.CLOSED;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class RequestJobs {
+public class SupportRequestJobs {
 
     private final SupportRequestRepository supportRequestRepository;
 
