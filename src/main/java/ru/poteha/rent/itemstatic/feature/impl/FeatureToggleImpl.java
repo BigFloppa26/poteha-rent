@@ -2,6 +2,8 @@ package ru.poteha.rent.itemstatic.feature.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class FeatureToggleImpl implements FeatureToggle {
     }
 
     @Override
+    @Cacheable(cacheNames = "feature", key = "#id")
     public boolean isEnabled(String id) {
         return featureRepository.findByKey(id).map(Feature::isFlag).orElseThrow(FeatureException.NotFound::new);
     }
@@ -39,6 +42,7 @@ public class FeatureToggleImpl implements FeatureToggle {
     }
 
     @Override
+    @CacheEvict(cacheNames = "feature", key = "#key")
     public void change(String key, boolean flag) {
         var feature = featureRepository.findByKey(key).orElseGet(Feature::new);
         featureMapper.updateFeature(feature, key, flag);
