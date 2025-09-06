@@ -18,6 +18,12 @@ spring:
       repositories.enabled: false
       url: ${REDIS_URL}
 
+  minio:
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    region: ${MINIO_REGION}
+    uri: ${MINIO_URI}
+
   security:
     oauth2:
       client:
