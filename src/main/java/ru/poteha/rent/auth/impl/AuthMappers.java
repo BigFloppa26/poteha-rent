@@ -5,9 +5,10 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -40,14 +41,15 @@ class AuthMappers implements AuthMapper {
         return authShort;
     }
 
-    Auth fromUser(UUID userId) {
-        return fromUser(em.find(User.class, userId));
+    Auth fromUser(HttpServletRequest rq, UUID userId) {
+        return fromUser(rq, em.find(User.class, userId));
     }
 
-    Auth fromUser(User user) {
+    Auth fromUser(HttpServletRequest rq, User user) {
         var auth = new Auth();
         auth.setJti(UUID.randomUUID().toString());
         auth.setUser(user);
+        auth.setUserAgent(rq.getHeader(HttpHeaders.USER_AGENT));
         return auth;
     }
 
@@ -90,5 +92,4 @@ class AuthMappers implements AuthMapper {
         auth.setDetails((Supplier<Auth>) () -> function.apply(jwtId, subject).orElseThrow(() -> new DisabledException("Ошибка авторизации")));
         return auth;
     }
-
 }
