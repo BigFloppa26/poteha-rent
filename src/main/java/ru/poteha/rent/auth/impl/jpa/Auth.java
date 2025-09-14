@@ -25,6 +25,8 @@ public class Auth {
     @CreationTimestamp
     private LocalDateTime created;
 
+    private String userAgent;
+
     @ManyToOne
     private User user;
 

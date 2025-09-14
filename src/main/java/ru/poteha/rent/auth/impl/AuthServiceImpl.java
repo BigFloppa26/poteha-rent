@@ -88,10 +88,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void authenticate(HttpServletRequest rq, HttpServletResponse rp, Authentication auth) {
         if (auth instanceof UsernamePasswordAuthenticationToken token)
-            authenticateUsernamePasswordToken(rp, token);
+            authenticateUsernamePasswordToken(rq, rp, token);
 
         if (auth instanceof OAuth2AuthenticationToken token)
-            authenticateOAuth2Token(rp, token);
+            authenticateOAuth2Token(rq, rp, token);
     }
 
     @Override
@@ -107,24 +107,25 @@ public class AuthServiceImpl implements AuthService {
         });
     }
 
-    void authenticateUsernamePasswordToken(HttpServletResponse rp, UsernamePasswordAuthenticationToken token) {
+    void authenticateUsernamePasswordToken(HttpServletRequest rq, HttpServletResponse rp,
+                                           UsernamePasswordAuthenticationToken token) {
         var user = (User) token.getPrincipal();
         if (!user.isEnabled())
             throw new DisabledException("Пользователь деактивирован");
-        authenticateUser(rp, user);
+        authenticateUser(rq, rp, user);
     }
 
-    void authenticateOAuth2Token(HttpServletResponse rp, OAuth2AuthenticationToken token) {
+    void authenticateOAuth2Token(HttpServletRequest rq, HttpServletResponse rp, OAuth2AuthenticationToken token) {
         var userId = userService.importOAuth2(token.getPrincipal());
-        authenticateUser(rp, userId);
+        authenticateUser(rq, rp, userId);
     }
 
-    void authenticateUser(HttpServletResponse rp, UUID userId) {
-        authenticate(rp, authMapper.fromUser(userId));
+    void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, UUID userId) {
+        authenticate(rp, authMapper.fromUser(rq, userId));
     }
 
-    void authenticateUser(HttpServletResponse rp, User user) {
-        authenticate(rp, authMapper.fromUser(user));
+    void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, User user) {
+        authenticate(rp, authMapper.fromUser(rq, user));
     }
 
     void authenticate(HttpServletResponse rp, Auth auth) {
