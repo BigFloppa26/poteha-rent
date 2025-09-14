@@ -9,15 +9,8 @@ servers:
     description: Local Minio server
 
 components:
-  securitySchemes:
-    awsSigV4:
-      type: apiKey
-      in: header
-      name: Authorization
-      description: AWS Signature Version 4
-
   schemas:
-    Object:
+    ObjectMeta:
       type: object
       properties:
         key:
@@ -47,11 +40,10 @@ paths:
   /{bucket}:
     get:
       summary: List Minio
+      operationId: getObjects
       description: Get list of Minio in bucket
       tags:
         - Minio
-      security:
-        - awsSigV4: [ ]
       parameters:
         - $ref: '#/components/parameters/BucketName'
       responses:
@@ -62,16 +54,15 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Object'
+                  $ref: '#/components/schemas/ObjectMeta'
 
   /{bucket}/{key}:
     put:
       summary: Upload object
       description: Upload file to bucket
+      operationId: uploadObject
       tags:
         - Minio
-      security:
-        - awsSigV4: [ ]
       parameters:
         - $ref: '#/components/parameters/BucketName'
         - $ref: '#/components/parameters/ObjectKey'
@@ -85,18 +76,13 @@ paths:
       responses:
         '200':
           description: Object uploaded
-          headers:
-            ETag:
-              schema:
-                type: string
 
     get:
       summary: Download object
       description: Download file from bucket
+      operationId: downloadObject
       tags:
         - Minio
-      security:
-        - awsSigV4: [ ]
       parameters:
         - $ref: '#/components/parameters/BucketName'
         - $ref: '#/components/parameters/ObjectKey'
@@ -112,10 +98,9 @@ paths:
     delete:
       summary: Delete object
       description: Remove object from bucket
+      operationId: removeObject
       tags:
         - Minio
-      security:
-        - awsSigV4: [ ]
       parameters:
         - $ref: '#/components/parameters/BucketName'
         - $ref: '#/components/parameters/ObjectKey'

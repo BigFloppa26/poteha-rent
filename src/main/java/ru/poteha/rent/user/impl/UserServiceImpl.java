@@ -77,6 +77,15 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
+    @Transactional
+    public void addFailedPasswordAttempt(String username) {
+        userRepository.findByUsername(username).ifPresent(user -> {
+            userMapper.updateByFailedPasswordAttempts(user, 1, it -> it < 3);
+            userRepository.save(user);
+        });
+    }
+
+    @Override
     public void deleteUser(UUID userId, boolean isAuth) {
         userRepository.findById(userId).ifPresentOrElse(userRepository::delete, () -> {
             throw new UserException.NotFound();

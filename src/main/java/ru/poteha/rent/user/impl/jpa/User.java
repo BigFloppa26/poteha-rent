@@ -36,7 +36,9 @@ public class User implements UserDetails {
     private String username;
     private String password;
     private boolean enabled;
-    private Integer passwordAttempts;
+
+    private Integer failedPwdAttempts;
 
     private String firstName;
+
 }

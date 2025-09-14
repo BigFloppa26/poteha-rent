@@ -22,8 +22,9 @@ spring:
     access-key: ${MINIO_ACCESS_KEY}
     secret-key: ${MINIO_SECRET_KEY}
     region: ${MINIO_REGION}
-    uri: ${MINIO_URI}
     expires: ${MINIO_LINK_EXPIRES}
+    base-uri: ${MINIO_URI}
+    uri: ${MINIO_URI}
 
   security:
     oauth2:

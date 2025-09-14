@@ -74,7 +74,7 @@ public class UserController {
             path = "/{id}",
             method = RequestMethod.DELETE,
             description = "Удаление пользователя",
-            tags = {"Пользователи", "Админка: Пользователи"},
+            tags = "Пользователи",
             authorize = "hasAuthority('ADMIN') or (#id == principal)"
     )
     void userDelete(@PathVariable UUID id) {
@@ -88,7 +88,7 @@ public class UserController {
             path = "/{id}/password",
             method = RequestMethod.PUT,
             description = "Установить/сменить пароль",
-            tags = {"Пользователи", "Админка: Пользователи"},
+            tags = "Пользователи",
             authorize = "hasAuthority('ADMIN') or (#id == principal)"
     )
     ConfirmShort changePassword(@PathVariable UUID id,

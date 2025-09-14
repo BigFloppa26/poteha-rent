@@ -8,7 +8,7 @@ import ru.poteha.rent.support.request.SupportRequestRepository;
 
 import java.time.LocalDateTime;
 
-import static ru.poteha.rent.support.request.model.SupportRequestStatus.CLOSED;
+import static ru.poteha.rent.support.request.model.SupportRequestStatus.*;
 
 @Slf4j
 @Component
@@ -19,7 +19,8 @@ public class SupportRequestJobs {
 
     @Scheduled(cron = "* * 1 * * *")
     public void closeRequest() {
-        var count = supportRequestRepository.updateAllStatuses(CLOSED, LocalDateTime.now(), LocalDateTime.now().minusDays(3));
-        log.info("Closing requests: {}", count);
+        supportRequestRepository.findByStatusAndModifiedAfter(OPEN, LocalDateTime.now().minusDays(3)).parallelStream()
+                .peek(sr -> sr.setStatus(CLOSED))
+                .forEach(supportRequestRepository::save);
     }
 }

@@ -69,7 +69,9 @@ public class RedisConfiguration {
                 .entryTtl(Duration.ofSeconds(30))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer));
         return RedisCacheManager.builder(factory)
+                .withCacheConfiguration("option:*", cacheDefault.entryTtl(Duration.ofHours(6)))
                 .withCacheConfiguration("feature", cacheDefault.entryTtl(Duration.ofHours(3)))
+                .withCacheConfiguration("boat:*", cacheDefault.entryTtl(Duration.ofHours(4)))
                 .cacheDefaults(cacheDefault)
                 .transactionAware()
                 .build();

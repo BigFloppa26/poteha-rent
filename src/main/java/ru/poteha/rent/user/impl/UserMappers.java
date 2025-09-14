@@ -12,6 +12,7 @@ import ru.poteha.rent.user.model.UserDetail;
 import ru.poteha.rent.user.model.UserShort;
 
 import java.util.List;
+import java.util.function.Function;
 
 @Slf4j
 @Component
@@ -33,6 +34,11 @@ class UserMappers implements UserMapper {
             user.setAuthorities(List.of(Role.RENTER));
             user.setEnabled(enabled);
         }
+    }
+
+    void updateByFailedPasswordAttempts(User user, int plus, Function<Integer, Boolean> function) {
+        user.setFailedPwdAttempts(user.getFailedPwdAttempts() != null ? user.getFailedPwdAttempts() + plus : plus);
+        user.setEnabled(function.apply(user.getFailedPwdAttempts()));
     }
 
     @Override

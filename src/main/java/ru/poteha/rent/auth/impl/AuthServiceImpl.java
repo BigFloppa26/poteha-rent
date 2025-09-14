@@ -96,6 +96,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void failure(HttpServletRequest rq, HttpServletResponse rp, RuntimeException except) {
+        if (except instanceof BadCredentialsException badCredentialsException)
+            userService.addFailedPasswordAttempt(badCredentialsException.getAuthenticationRequest().getName());
         failureHandle(rp, except);
     }
 
@@ -112,6 +114,7 @@ public class AuthServiceImpl implements AuthService {
         var user = (User) token.getPrincipal();
         if (!user.isEnabled())
             throw new DisabledException("Пользователь деактивирован");
+        user.setFailedPwdAttempts(null);
         authenticateUser(rq, rp, user);
     }
 

@@ -39,7 +39,8 @@ public class NotificationController {
     @ApiOperation(
             method = RequestMethod.POST,
             description = "Сформировать и отправить уведомление",
-            tags = "Админка: Уведомление"
+            authorize = "hasAuthority('ADMIN')",
+            tags = "Уведомление"
     )
     void send(@RequestBody @Valid NotificationCreate request) {
         notificationService.sendAsync(request);
@@ -47,8 +48,9 @@ public class NotificationController {
 
     @ApiOperation(
             method = RequestMethod.GET,
-            description = "Поиск",
-            tags = "Админка: Уведомление"
+            description = "Поиск по истории уведомлений",
+            authorize = "hasAuthority('ADMIN')",
+            tags = "Уведомление"
     )
     PagedModel<NotificationShort> search(@ParameterObject NotificationSearch search,
                                          @ParameterObject Pageable page) {
@@ -58,8 +60,9 @@ public class NotificationController {
     @ApiOperation(
             path = "/{id}",
             method = RequestMethod.GET,
-            description = "Информация",
-            tags = "Админка: Уведомление"
+            description = "Информация об уведомлении",
+            authorize = "hasAuthority('ADMIN')",
+            tags = "Уведомление"
     )
     NotificationDetail notificationById(@PathVariable UUID id) {
         return notificationService.getDetailById(id);
