@@ -17,7 +17,7 @@ public class SupportRequestSchedulers {
 
     private final SupportRequestRepository supportRequestRepository;
 
-    @Scheduled(cron = "* * 1 * * *")
+    @Scheduled(cron = "0 0 1 * * *")
     public void closeRequest() {
         supportRequestRepository.findByStatusAndModifiedAfter(OPEN, LocalDateTime.now().minusDays(3)).parallelStream()
                 .peek(sr -> sr.setStatus(CLOSED))
