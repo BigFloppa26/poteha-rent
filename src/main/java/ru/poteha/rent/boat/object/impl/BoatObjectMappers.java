@@ -9,6 +9,7 @@ import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.object.impl.jpa.BoatOption;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate.BoatObjectOption;
+import ru.poteha.rent.boat.object.model.BoatObjectShort;
 import ru.poteha.rent.itemstatic.option.impl.jpa.Option;
 import ru.poteha.rent.user.impl.jpa.User;
 
@@ -35,6 +36,16 @@ class BoatObjectMappers implements BoatObjectMapper {
         model.getOptions().forEach(it -> optionMapper.apply(it.getId()).ifPresent(option -> options.add(mapBoatOption(it, option))));
         target.setOptions(options);
 
+        return target;
+    }
+
+    BoatObjectShort toShort(UUID userId,
+                            BoatObject object,
+                            Function<UUID, Optional<Option>> optionMapper) {
+        var target = new BoatObjectShort();
+        target.setId(object.getId());
+        target.setTitle(object.getTitle());
+        target.setDescription(object.getDescription());
         return target;
     }
 

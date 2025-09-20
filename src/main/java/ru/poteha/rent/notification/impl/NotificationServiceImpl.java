@@ -3,20 +3,18 @@ package ru.poteha.rent.notification.impl;
 import freemarker.template.Configuration;
 import freemarker.template.TemplateException;
 import jakarta.mail.MessagingException;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.NotificationService;
@@ -30,7 +28,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 @Slf4j
 @Service
@@ -46,16 +43,20 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public Page<NotificationShort> searchBy(NotificationSearch search, Pageable page) {
-        return notificationRepository.findBy((root, query, builder) -> {
-            var predicates = new ArrayList<Predicate>();
-
-            ifPresent(predicates, search.getHeader(), it -> builder.like(root.get(Notification_.HEADER), "%" + search.getHeader() + "%"));
-            ifPresent(predicates, search.getRecipient(), it -> builder.like(root.get(Notification_.RECIPIENT), "%" + search.getRecipient() + "%"));
-            ifPresent(predicates, search.getStatus(), it -> root.get(Notification_.STATUS).in(it));
-            ifPresent(predicates, search.getType(), it -> root.get(Notification_.TYPE).in(it));
-
-            return builder.and(predicates.toArray(Predicate[]::new));
-        }, query -> query.page(page).map(notificationMapper::toShort));
+        return notificationRepository.findBy(Specification.allOf(
+                (r, cq, cb) -> StringUtils.hasText(search.getRecipient())
+                        ? cb.like(r.get(Notification_.RECIPIENT), '%' + search.getRecipient() + '%')
+                        : null,
+                (r, cq, cb) -> StringUtils.hasText(search.getHeader())
+                        ? cb.like(r.get(Notification_.HEADER), '%' + search.getHeader() + '%')
+                        : null,
+                (r, cq, cb) -> search.getStatus() != null
+                        ? r.get(Notification_.STATUS).in(search.getStatus())
+                        : null,
+                (r, cq, cb) -> search.getType() != null
+                        ? r.get(Notification_.TYPE).in(search.getType())
+                        : null
+        ), query -> query.page(page).map(notificationMapper::toShort));
     }
 
     @Override
@@ -139,9 +140,5 @@ public class NotificationServiceImpl implements NotificationService {
         } catch (IOException | TemplateException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    <I> void ifPresent(List<Predicate> predicates, I input, Function<I, Predicate> function) {
-        if (!ObjectUtils.isEmpty(input)) predicates.add(function.apply(input));
     }
 }
