@@ -17,7 +17,7 @@ import java.util.UUID;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class NotificationJobs {
+public class NotificationSchedulers {
 
     private final NotificationRepository notificationRepository;
     private final NotificationService notificationService;

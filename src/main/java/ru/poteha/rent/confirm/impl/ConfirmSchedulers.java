@@ -10,7 +10,7 @@ import ru.poteha.rent.confirm.impl.jpa.Confirm_;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ConfirmJobs {
+public class ConfirmSchedulers {
 
     private final ConfirmRepository confirmRepository;
 

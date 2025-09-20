@@ -13,7 +13,7 @@ import static ru.poteha.rent.support.request.model.SupportRequestStatus.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SupportRequestJobs {
+public class SupportRequestSchedulers {
 
     private final SupportRequestRepository supportRequestRepository;
 
