@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.user.impl.jpa.User;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,12 @@ public class BoatObject {
     private String description;
     private boolean enabled;
     private String title;
+
+    private BigDecimal pricePerHour;
+    private BigDecimal pricePerDay;
+
+    @Embedded
+    private WorkHours workHours;
 
     @ManyToOne
     private User owner;
