@@ -1,5 +1,6 @@
 package ru.poteha.rent.boat.object.port.rest;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
@@ -31,7 +32,7 @@ public class BoatObjectController {
             authorize = "hasAuthority('OWNER')",
             tags = "Лодки"
     )
-    void createBoat(@AuthenticationPrincipal UUID userId, @RequestBody BoatObjectCreate request) {
+    void createBoat(@AuthenticationPrincipal UUID userId, @RequestBody @Valid BoatObjectCreate request) {
         boatObjectService.createObject(userId, request);
     }
 

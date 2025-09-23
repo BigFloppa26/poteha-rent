@@ -1,5 +1,6 @@
 package ru.poteha.rent.boat.object.model;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,6 +17,7 @@ public class BoatObjectCreate {
     @Setter
     @Getter
     public static class BoatObjectOption {
+        @NotBlank
         private UUID id;
     }
 }

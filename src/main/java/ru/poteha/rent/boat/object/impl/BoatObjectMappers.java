@@ -33,7 +33,7 @@ class BoatObjectMappers implements BoatObjectMapper {
         target.setOwner(em.getReference(User.class, userId));
 
         var options = new ArrayList<BoatOption>();
-        model.getOptions().forEach(it -> optionMapper.apply(it.getId()).ifPresent(option -> options.add(mapBoatOption(it, option))));
+        model.getOptions().forEach(it -> optionMapper.apply(it.getId()).ifPresent(option -> options.add(map(it, option))));
         target.setOptions(options);
 
         return target;
@@ -49,7 +49,7 @@ class BoatObjectMappers implements BoatObjectMapper {
         return target;
     }
 
-    private BoatOption mapBoatOption(BoatObjectOption model, Option option) {
+    private BoatOption map(BoatObjectOption model, Option option) {
         var target = new BoatOption();
         target.setOption(option);
         return target;
