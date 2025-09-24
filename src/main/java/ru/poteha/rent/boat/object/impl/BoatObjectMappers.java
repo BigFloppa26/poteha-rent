@@ -46,6 +46,13 @@ class BoatObjectMappers implements BoatObjectMapper {
         target.setId(object.getId());
         target.setTitle(object.getTitle());
         target.setDescription(object.getDescription());
+        target.setMonday(object.getWorkHours().getMonday());
+        target.setTuesday(object.getWorkHours().getTuesday());
+        target.setWednesday(object.getWorkHours().getWednesday());
+        target.setThursday(object.getWorkHours().getThursday());
+        target.setFriday(object.getWorkHours().getFriday());
+        target.setSaturday(object.getWorkHours().getSaturday());
+        target.setSunday(object.getWorkHours().getSunday());
         return target;
     }
 
