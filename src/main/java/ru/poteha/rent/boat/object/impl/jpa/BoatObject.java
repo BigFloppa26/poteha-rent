@@ -30,9 +30,6 @@ public class BoatObject {
     private boolean enabled;
     private String title;
 
-    @Embedded
-    private WorkHours workHours;
-
     @ManyToOne
     private User owner;
 
@@ -53,4 +50,7 @@ public class BoatObject {
             @AttributeOverride(name = "perDay", column = @Column(name = "WEEKDAY_PRICE_PER_DAY"))
     })
     private BoatPrices weekdayPrice;
+
+    @Embedded
+    private WorkHours workHours;
 }
