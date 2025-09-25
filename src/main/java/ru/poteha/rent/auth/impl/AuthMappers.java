@@ -12,18 +12,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.auth.AuthMapper;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.user.impl.jpa.User;
+import ru.poteha.rent.user.model.Role;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
@@ -88,8 +85,16 @@ class AuthMappers implements AuthMapper {
     }
 
     Authentication toAuthentication(BiFunction<String, UUID, Optional<Auth>> function, UUID subject, String jwtId, List<String> audience) {
-        var auth = new UsernamePasswordAuthenticationToken(subject, jwtId, AuthorityUtils.createAuthorityList(audience));
+        var auth = new UsernamePasswordAuthenticationToken(subject, jwtId, createAuthorityList(audience));
         auth.setDetails((Supplier<Auth>) () -> function.apply(jwtId, subject).orElseThrow(() -> new DisabledException("Ошибка авторизации")));
         return auth;
+    }
+
+    List<Role> createAuthorityList(List<String> authorities) {
+        var roles = new ArrayList<Role>();
+        if (authorities != null) for (String authority : authorities) {
+            roles.add(Role.valueOf(authority));
+        }
+        return roles;
     }
 }

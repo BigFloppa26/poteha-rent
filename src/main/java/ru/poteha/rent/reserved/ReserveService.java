@@ -1,8 +1,10 @@
 package ru.poteha.rent.reserved;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import ru.poteha.rent.reserved.model.ReserveSearch;
+import ru.poteha.rent.reserved.model.ReserveShort;
 
 public interface ReserveService {
-    boolean isReserved(UUID boatId, LocalDateTime startDate, LocalDateTime endDate);
+    Page<ReserveShort> searchBy(ReserveSearch search, Pageable page);
 }
