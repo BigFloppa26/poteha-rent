@@ -5,6 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 import java.net.URI;
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -16,6 +17,7 @@ public class MinioProperties {
     private String region;
     private String accessKey;
     private String secretKey;
+    private Duration expires = Duration.ofHours(1);
 
     //
     //  Константы
