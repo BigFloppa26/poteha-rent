@@ -23,6 +23,6 @@ public class AsyncConfiguration implements AsyncConfigurer {
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return (thr, method, objects) -> log.error("Ошибка ассинхронного процесса: ", thr);
+        return (thr, method, objects) -> log.error("Ошибка асинхронного процесса: ", thr);
     }
 }

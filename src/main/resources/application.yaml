@@ -13,11 +13,6 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
-  data:
-    redis:
-      repositories.enabled: false
-      url: ${REDIS_URL}
-
   minio:
     base-uri: ${MINIO_URI}
     access-key: ${MINIO_ACCESS_KEY}
