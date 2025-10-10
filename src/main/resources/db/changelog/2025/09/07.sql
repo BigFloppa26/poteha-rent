@@ -29,3 +29,10 @@ update app_boat_object set weekend_price_per_hour = weekday_price_per_hour;
 --changeset migration:202509_07_6
 alter table app_boat_object add column weekend_price_per_day numeric(32, 2);
 update app_boat_object set weekend_price_per_day = weekday_price_per_day;
+
+--changeset migration:202509_07_7
+create table app_task
+(
+    id     varchar primary key,
+    locked timestamp(6) not null
+);

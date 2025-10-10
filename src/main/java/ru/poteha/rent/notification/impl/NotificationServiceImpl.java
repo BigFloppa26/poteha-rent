@@ -15,7 +15,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.impl.jpa.Notification;
@@ -25,16 +24,12 @@ import ru.poteha.rent.notification.model.*;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
-    private final Map<UUID, SseEmitter> localEmitters = new ConcurrentHashMap<>();
-
     private final JavaMailSender mailSender;
 
     private final NotificationRepository notificationRepository;
@@ -88,30 +83,6 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     //
-    //  SSE
-    //
-
-    @Override
-    public SseEmitter registerEmitter(UUID userId, SseEmitter emitter) {
-        localEmitters.put(userId, emitter);
-        emitter.onCompletion(() -> removeEmitter(userId));
-        emitter.onTimeout(() -> removeEmitter(userId));
-        return emitter;
-    }
-
-    @Override
-    public void broadcastEmitters(BiConsumer<UUID, SseEmitter> consume) {
-        localEmitters.forEach(consume);
-    }
-
-    @Override
-    public void removeEmitter(UUID userId) {
-        var emitter = localEmitters.remove(userId);
-        if (emitter != null)
-            emitter.complete();
-    }
-
-    //
     //  Провайдеры
     //
 
@@ -130,7 +101,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     //
-    //  Уитилитарные методы
+    //  Утилитарные методы
     //
 
     String render(String template, Map<String, Object> attributes) {
