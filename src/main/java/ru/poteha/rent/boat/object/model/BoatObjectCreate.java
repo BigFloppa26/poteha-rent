@@ -10,7 +10,7 @@ import java.util.UUID;
 @Setter
 @Getter
 public class BoatObjectCreate {
-    private String title;
+    private String name;
     private String description;
     private List<BoatObjectOption> options;
 

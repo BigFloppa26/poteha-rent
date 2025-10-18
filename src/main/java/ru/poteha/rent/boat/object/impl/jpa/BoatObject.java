@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import ru.poteha.rent.user.impl.jpa.User;
+import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,6 +21,9 @@ public class BoatObject {
     @GeneratedValue
     private UUID id;
 
+    @ManyToOne
+    private BoatPoint point;
+
     @CreationTimestamp
     private LocalDateTime created;
     @UpdateTimestamp
@@ -28,10 +31,7 @@ public class BoatObject {
 
     private String description;
     private boolean enabled;
-    private String title;
-
-    @ManyToOne
-    private User owner;
+    private String name;
 
     @ElementCollection
     @JoinTable(name = "APP_BOAT_OPTION", joinColumns = @JoinColumn(name = "BOAT_ID"))
@@ -50,7 +50,4 @@ public class BoatObject {
             @AttributeOverride(name = "perDay", column = @Column(name = "WEEKDAY_PRICE_PER_DAY"))
     })
     private BoatPrices weekdayPrice;
-
-    @Embedded
-    private WorkHours workHours;
 }

@@ -28,9 +28,8 @@ class BoatObjectMappers implements BoatObjectMapper {
                           BoatObjectCreate model,
                           Function<UUID, Optional<Option>> optionMapper) {
         var target = new BoatObject();
-        target.setTitle(model.getTitle());
+        target.setName(model.getName());
         target.setDescription(model.getDescription());
-        target.setOwner(em.getReference(User.class, userId));
 
         var options = new ArrayList<BoatOption>();
         model.getOptions().forEach(it -> optionMapper.apply(it.getId()).ifPresent(option -> options.add(map(it, option))));
@@ -44,15 +43,8 @@ class BoatObjectMappers implements BoatObjectMapper {
                             Function<UUID, Optional<Option>> optionMapper) {
         var target = new BoatObjectShort();
         target.setId(object.getId());
-        target.setTitle(object.getTitle());
+        target.setName(object.getName());
         target.setDescription(object.getDescription());
-        target.setMonday(object.getWorkHours().getMonday());
-        target.setTuesday(object.getWorkHours().getTuesday());
-        target.setWednesday(object.getWorkHours().getWednesday());
-        target.setThursday(object.getWorkHours().getThursday());
-        target.setFriday(object.getWorkHours().getFriday());
-        target.setSaturday(object.getWorkHours().getSaturday());
-        target.setSunday(object.getWorkHours().getSunday());
         return target;
     }
 

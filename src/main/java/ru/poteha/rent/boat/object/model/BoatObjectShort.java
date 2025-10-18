@@ -12,17 +12,9 @@ import java.util.UUID;
 @Getter
 public class BoatObjectShort {
     private UUID id;
-    private String title;
+    private String name;
     private String description;
     private List<BoatObjectOptionShort> options;
-
-    private SortedSet<LocalTime> monday;
-    private SortedSet<LocalTime> tuesday;
-    private SortedSet<LocalTime> wednesday;
-    private SortedSet<LocalTime> thursday;
-    private SortedSet<LocalTime> friday;
-    private SortedSet<LocalTime> saturday;
-    private SortedSet<LocalTime> sunday;
 
     @Setter
     @Getter
