@@ -38,8 +38,8 @@ public class BoatObjectServiceImpl implements BoatObjectService {
     @Override
     public Page<BoatObjectShort> searchBy(UUID userId, BoatObjectSearch search, Pageable page) {
         return boatObjectRepository.findBy(Specification.allOf(
-                (r, cq, cb) -> StringUtils.hasText(search.getQ())
-                        ? cb.like(r.get(BoatObject_.NAME), "%" + search.getQ() + "%")
+                (rt, cq, cb) -> search.getPoint() != null
+                        ? cb.equal(rt.get(BoatObject_.POINT), search.getPoint())
                         : null
         ), query -> query.page(page).map(it -> aggregate(it, userId)));
     }
