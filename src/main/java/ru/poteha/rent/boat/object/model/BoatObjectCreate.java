@@ -11,6 +11,7 @@ import java.util.UUID;
 @Getter
 public class BoatObjectCreate {
     private String name;
+    private UUID pointId;
     private String description;
     private List<BoatObjectOption> options;
 
@@ -18,6 +19,6 @@ public class BoatObjectCreate {
     @Getter
     public static class BoatObjectOption {
         @NotBlank
-        private UUID id;
+        private String id;
     }
 }
