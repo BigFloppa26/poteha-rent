@@ -2,13 +2,15 @@ package ru.poteha.rent.itemstatic.option.port.rest;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.itemstatic.option.OptionMapper;
 import ru.poteha.rent.itemstatic.option.OptionRepository;
-import ru.poteha.rent.itemstatic.option.impl.jpa.Option;
+import ru.poteha.rent.itemstatic.option.model.OptionShort;
 
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -17,14 +19,15 @@ import java.util.stream.Collectors;
 public class OptionController {
 
     private final OptionRepository optionRepository;
+    private final OptionMapper optionMapper;
 
     @ApiOperation(
             method = RequestMethod.GET,
             description = "Поиск услуг",
             tags = "Услуги"
     )
-    Map<String, String> options(@RequestParam String q) {
-        return optionRepository.searchBy(q).stream().collect(Collectors.toMap(Option::getId, Option::getName));
+    PagedModel<OptionShort> search(@RequestParam String q, @ParameterObject Pageable page) {
+        return new PagedModel<>(optionRepository.findAll(page).map(optionMapper::toShort));
     }
 
 }
