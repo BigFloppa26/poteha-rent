@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,17 +38,9 @@ public class BoatObject {
     @JoinTable(name = "APP_BOAT_OPTION", joinColumns = @JoinColumn(name = "BOAT_ID"))
     private List<BoatOption> options = new ArrayList<>();
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "perHour", column = @Column(name = "WEEKEND_PRICE_PER_HOUR")),
-            @AttributeOverride(name = "perDay", column = @Column(name = "WEEKEND_PRICE_PER_DAY"))
-    })
-    private BoatPrices weekendPrice;
+    private BigDecimal weekendPricePerHour;
+    private BigDecimal weekdayPricePerHour;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "perHour", column = @Column(name = "WEEKDAY_PRICE_PER_HOUR")),
-            @AttributeOverride(name = "perDay", column = @Column(name = "WEEKDAY_PRICE_PER_DAY"))
-    })
-    private BoatPrices weekdayPrice;
+    private BigDecimal weekendPricePerDay;
+    private BigDecimal weekdayPricePerDay;
 }
