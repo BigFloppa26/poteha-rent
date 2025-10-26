@@ -23,6 +23,8 @@ public interface AuthService {
 
     AuthToken updateAccessToken(Auth auth, AuthRefresh request);
 
+    AuthToken createAccessToken(UUID authId);
+
     //
     //
     //

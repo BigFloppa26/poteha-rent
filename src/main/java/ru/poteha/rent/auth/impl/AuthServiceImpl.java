@@ -26,9 +26,14 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.auth.AuthService;
 import ru.poteha.rent.auth.impl.jpa.Auth;
+import ru.poteha.rent.auth.model.AuthException;
 import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
+import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.confirm.model.ConfirmCreate;
+import ru.poteha.rent.notification.model.NotificationCreate;
+import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
 
@@ -47,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final RSASSAVerifier rsassaVerifier;
     private final AuthRepository authRepository;
+    private final ConfirmService confirmService;
     private final ObjectMapper objectMapper;
     private final UserService userService;
     private final AuthMappers authMapper;
@@ -69,6 +75,19 @@ public class AuthServiceImpl implements AuthService {
         auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
+    }
+
+    @Override
+    public AuthToken createAccessToken(UUID authId) {
+        var auth = authRepository.findById(authId).orElseThrow(AuthException.NotFound::new);
+        if (auth.isEnabled()) {
+            throw new AuthException.Enabled();
+        }
+        if (!auth.getUser().isEnabled()) {
+            throw new DisabledException("Пользователь деактивирован");
+        }
+        auth.setEnabled(true);
+        return createToken(authRepository.save(auth));
     }
 
     @Override
@@ -124,23 +143,36 @@ public class AuthServiceImpl implements AuthService {
     }
 
     void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, UUID userId) {
-        authenticate(rp, authMapper.fromUser(rq, userId));
+        authenticate(rq, rp, authMapper.fromUser(rq, userId));
     }
 
     void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, User user) {
-        authenticate(rp, authMapper.fromUser(rq, user));
+        authenticate(rq, rp, authMapper.fromUser(rq, user));
     }
 
-    void authenticate(HttpServletResponse rp, Auth auth) {
-        successHandle(rp, authRepository.save(auth));
+    void authenticate(HttpServletRequest rq,HttpServletResponse rp, Auth auth) {
+        successHandle(rq, rp, authRepository.save(auth));
     }
 
     void failureHandle(HttpServletResponse rp, RuntimeException except) {
         handle(rp, ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, except.getLocalizedMessage()));
     }
 
-    void successHandle(HttpServletResponse rp, Auth auth) {
-        handle(rp, createToken(auth));
+    void successHandle(HttpServletRequest rq, HttpServletResponse rp, Auth auth) {
+        createToken(auth, rq, rp);
+    }
+
+    void createToken(Auth auth, HttpServletRequest rq, HttpServletResponse rp) {
+        handle(rp, confirmService.generateAndSend(auth.isEnabled(), () -> {
+            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", auth.getUser().getId());
+            confirm.setNotification(NotificationCreate.builder()
+                    .recipient(auth.getUser().getUsername())
+                    .type(NotificationType.EMAIL)
+                    .template("usrAuth.ftl")
+                    .header("Вход")
+                    .build());
+            return confirm;
+        }));
     }
 
     void handle(HttpServletResponse rp, Object payload) {
