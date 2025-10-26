@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
+import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.support.discuss.SupportDiscussRepository;
 import ru.poteha.rent.support.request.SupportRequestRepository;
 import ru.poteha.rent.user.UserService;
@@ -43,6 +45,12 @@ public class SupportRequestControllerTest {
 
     @MockitoBean
     SupportDiscussRepository supportDiscussRepository;
+
+    @MockitoBean
+    ConfirmService confirmService;
+
+    @MockitoBean
+    MinioProperties minioProperties;
 
     @MockitoBean
     EntityManager entityManager;

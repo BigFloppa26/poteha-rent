@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
+import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.user.*;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
@@ -52,6 +53,9 @@ public class UserControllerTest {
 
     @MockitoBean
     FeatureToggle featureToggle;
+
+    @MockitoBean
+    MinioProperties minioProperties;
 
     @Test
     @WithMockUser(username = "c6a32f28-d9f3-4604-a1dc-f4ac1c89c6cc", authorities = {"RENTER"})
