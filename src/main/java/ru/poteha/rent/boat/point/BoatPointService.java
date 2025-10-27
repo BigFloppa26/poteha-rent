@@ -12,4 +12,6 @@ public interface BoatPointService {
     BoatPointShort create(BoatPointCreate model, UUID ownerId);
 
     Page<BoatPointShort> searchBy(BoatPointSearch search, UUID userId, Pageable page);
+
+    boolean isMyPoint(UUID pointId, UUID userId);
 }

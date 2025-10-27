@@ -37,4 +37,9 @@ public class BoatPointServiceImpl implements BoatPointService {
         ), query -> query.page(page).map(boatPointMapper::toShort));
     }
 
+    @Override
+    public boolean isMyPoint(UUID pointId, UUID userId) {
+        return boatPointRepository.existsByIdAndOwnerId(pointId, userId);
+    }
+
 }

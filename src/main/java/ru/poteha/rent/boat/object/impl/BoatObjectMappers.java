@@ -10,6 +10,7 @@ import ru.poteha.rent.boat.object.impl.jpa.BoatOption;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate.BoatObjectOption;
 import ru.poteha.rent.boat.object.model.BoatObjectShort;
+import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.itemstatic.option.impl.jpa.Option;
 import ru.poteha.rent.user.impl.jpa.User;
 
@@ -24,17 +25,12 @@ import java.util.function.Function;
 class BoatObjectMappers implements BoatObjectMapper {
     private final EntityManager em;
 
-    BoatObject fromCreate(UUID userId,
-                          BoatObjectCreate model,
-                          Function<UUID, Optional<Option>> optionMapper) {
+    BoatObject fromCreate(BoatObjectCreate model) {
         var target = new BoatObject();
         target.setName(model.getName());
+        target.setPoint(em.getReference(BoatPoint.class, model.getPointId()));
         target.setDescription(model.getDescription());
-
-        var options = new ArrayList<BoatOption>();
-        model.getOptions().forEach(it -> optionMapper.apply(it.getId()).ifPresent(option -> options.add(map(it, option))));
-        target.setOptions(options);
-
+        target.setOptions(model.getOptions().stream().map(this::map).toList());
         return target;
     }
 
@@ -48,9 +44,9 @@ class BoatObjectMappers implements BoatObjectMapper {
         return target;
     }
 
-    private BoatOption map(BoatObjectOption model, Option option) {
+    private BoatOption map(BoatObjectOption model) {
         var target = new BoatOption();
-        target.setOption(option);
+        target.setOption(em.getReference(Option.class, model.getId()));
         return target;
     }
 
