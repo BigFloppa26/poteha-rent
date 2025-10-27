@@ -17,6 +17,9 @@ public interface AuthRepository extends JpaRepository<Auth, UUID> {
     @Query("select a from Auth a join fetch a.user u where u.id = :userId")
     Page<Auth> findByUserId(UUID userId, Pageable page);
 
+    @Query("select a from Auth a join fetch a.user u where u.id = :userId")
+    Optional<Auth> findByUserId(UUID userId);
+
     @Modifying
     @Query("delete from Auth a where a.jti = :jti")
     void removeByJti(String jti);

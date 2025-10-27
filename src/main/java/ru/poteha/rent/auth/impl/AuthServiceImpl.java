@@ -79,7 +79,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthToken createAccessToken(UUID authId) {
-        var auth = authRepository.findById(authId).orElseThrow(AuthException.NotFound::new);
+        var auth = authRepository.findByUserId(authId).orElseThrow(AuthException.NotFound::new);
         if (auth.isEnabled()) {
             throw new AuthException.Enabled();
         }

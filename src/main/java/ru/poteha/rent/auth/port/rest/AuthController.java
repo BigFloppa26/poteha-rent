@@ -56,7 +56,7 @@ public class AuthController {
             tags = "Авторизация",
             authorize = "permitAll()"
     )
-    AuthToken token(@ParameterObject @Valid ConfirmCypher confirm) {          // добавить валидацию по IP
+    AuthToken token(@ParameterObject @Valid ConfirmCypher confirm) {
         var authId = confirmService.getPayload(confirm, UUID.class);
         return authService.createAccessToken(authId);
     }
