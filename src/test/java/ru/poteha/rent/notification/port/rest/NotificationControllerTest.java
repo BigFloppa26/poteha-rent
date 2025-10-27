@@ -17,6 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
+import ru.poteha.rent.confirm.ConfirmService;
+import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.impl.jpa.Notification;
 import ru.poteha.rent.user.UserRepository;
@@ -64,8 +66,15 @@ public class NotificationControllerTest {
     @MockitoBean
     JavaMailSender mailSender;
 
+    @MockitoBean
+    ConfirmService confirmService;
+
+    @MockitoBean
+    MinioProperties minioProperties;
+
+
     @Test
-    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", roles = {"ADMIN"})
+    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", authorities = {"ADMIN"})
     public void successfulSend() throws Exception {
         Mockito.when(notificationRepository.save(any(Notification.class))).thenReturn(notification());
         mockMvc.perform(
@@ -78,7 +87,7 @@ public class NotificationControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", roles = {"ADMIN"})
+    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", authorities = {"ADMIN"})
     public void unsuccessfulSend() throws Exception {
         Mockito.when(notificationRepository.save(any())).thenReturn(notification());
         mockMvc.perform(
@@ -92,7 +101,7 @@ public class NotificationControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", roles = {"ADMIN"})
+    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", authorities = {"ADMIN"})
     public void successfulSearchNotificationById() throws Exception {
         Mockito.when(notificationRepository.findById(Mockito.any())).thenReturn(Optional.of(notification()));
         mockMvc.perform(
@@ -103,7 +112,7 @@ public class NotificationControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", roles = {"ADMIN"})
+    @WithMockUser(username = "ebdd4bc5-a536-4a7a-a885-25b354156259", authorities = {"ADMIN"})
     public void unsuccessfulSearchNotificationById() throws Exception {
         Mockito.when(notificationRepository.findById(Mockito.any())).thenReturn(Optional.empty());
         mockMvc.perform(

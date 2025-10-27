@@ -27,7 +27,8 @@ public class Auth {
 
     private String userAgent;
 
+    private boolean enabled;
+
     @ManyToOne
     private User user;
-
 }

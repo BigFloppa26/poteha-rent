@@ -1,6 +1,7 @@
 package ru.poteha.rent.confirm;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
 import ru.poteha.rent.confirm.model.ConfirmCode;
@@ -23,6 +24,7 @@ public class ConfirmTestDataFactory {
         confirm.setAttempts(3);
         confirm.setNotification(notification());
         confirm.setModified(LocalDateTime.now());
+        confirm.setPayload(new ObjectMapper().valueToTree("31ea7d0d-4c87-4b71-885d-78d9412e8ec4"));
         return confirm;
     }
 
