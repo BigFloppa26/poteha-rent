@@ -3,6 +3,7 @@ package ru.poteha.rent.user;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.*;
 import ru.poteha.rent.user.model.UserModify.*;
 
@@ -14,8 +15,6 @@ public interface UserService {
 
     UserDetail getById(UUID id);
 
-    UUID importOAuth2(OAuth2User oAuth2User);
-
     void changePassword(UUID userId, ChangePassword model);
 
     void addFailedPasswordAttempt(String username);
@@ -25,4 +24,9 @@ public interface UserService {
     void createVerify(UserCreate model);
 
     void create(UserCreate model);
+
+    //
+    // Метод исключение, используется в контексте аутентификации
+    //
+    User importOAuth2(OAuth2User oAuth2User);
 }

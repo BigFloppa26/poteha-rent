@@ -26,10 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.auth.AuthService;
 import ru.poteha.rent.auth.impl.jpa.Auth;
-import ru.poteha.rent.auth.model.AuthException;
-import ru.poteha.rent.auth.model.AuthRefresh;
-import ru.poteha.rent.auth.model.AuthShort;
-import ru.poteha.rent.auth.model.AuthToken;
+import ru.poteha.rent.auth.model.*;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
 import ru.poteha.rent.notification.model.NotificationCreate;
@@ -72,21 +69,15 @@ public class AuthServiceImpl implements AuthService {
             throw new BadCredentialsException("Ошибка проверки прав");
         if (!auth.getUser().isEnabled())
             throw new DisabledException("Пользователь деактивирован");
-        auth.setLastUse(LocalDateTime.now());
         authRepository.save(auth);
         return createToken(auth);
     }
 
     @Override
-    public AuthToken createAccessToken(UUID authId) {
-        var auth = authRepository.findById(authId).orElseThrow(AuthException.NotFound::new);
-        if (auth.isEnabled()) {
-            throw new AuthException.Enabled();
-        }
-        if (!auth.getUser().isEnabled()) {
+    public AuthToken createAccessToken(AuthCreate model) {
+        var auth = authMapper.fromCreate(model);
+        if (!auth.getUser().isEnabled())
             throw new DisabledException("Пользователь деактивирован");
-        }
-        auth.setEnabled(true);
         return createToken(authRepository.save(auth));
     }
 
@@ -138,41 +129,28 @@ public class AuthServiceImpl implements AuthService {
     }
 
     void authenticateOAuth2Token(HttpServletRequest rq, HttpServletResponse rp, OAuth2AuthenticationToken token) {
-        var userId = userService.importOAuth2(token.getPrincipal());
-        authenticateUser(rq, rp, userId);
-    }
-
-    void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, UUID userId) {
-        authenticate(rq, rp, authMapper.fromUser(rq, userId));
+        authenticateUser(rq, rp, userService.importOAuth2(token.getPrincipal()));
     }
 
     void authenticateUser(HttpServletRequest rq, HttpServletResponse rp, User user) {
-        authenticate(rq, rp, authMapper.fromUser(rq, user));
+        authenticate(rq, rp, authMapper.toCreate(rq, user), user);
     }
 
-    void authenticate(HttpServletRequest rq,HttpServletResponse rp, Auth auth) {
-        successHandle(rq, rp, authRepository.save(auth));
-    }
-
-    void failureHandle(HttpServletResponse rp, RuntimeException except) {
-        handle(rp, ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, except.getLocalizedMessage()));
-    }
-
-    void successHandle(HttpServletRequest rq, HttpServletResponse rp, Auth auth) {
-        createToken(auth, rq, rp);
-    }
-
-    void createToken(Auth auth, HttpServletRequest rq, HttpServletResponse rp) {
-        handle(rp, confirmService.generateAndSend(auth.isEnabled(), () -> {
-            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", auth.getId());
+    void authenticate(HttpServletRequest rq, HttpServletResponse rp, AuthCreate authModel, User authUser) {
+        handle(rp, confirmService.generateAndSend(authUser.isConfirmAuth(), () -> {
+            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", authModel);
             confirm.setNotification(NotificationCreate.builder()
-                    .recipient(auth.getUser().getUsername())
+                    .recipient(authUser.getUsername())
                     .type(NotificationType.EMAIL)
                     .template("usrAuth.ftl")
                     .header("Вход")
                     .build());
             return confirm;
         }));
+    }
+
+    void failureHandle(HttpServletResponse rp, RuntimeException except) {
+        handle(rp, ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, except.getLocalizedMessage()));
     }
 
     void handle(HttpServletResponse rp, Object payload) {

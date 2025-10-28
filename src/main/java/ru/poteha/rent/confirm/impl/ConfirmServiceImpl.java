@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
@@ -38,6 +40,7 @@ public class ConfirmServiceImpl implements ConfirmService {
     protected int attempts;
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T> T getPayload(UUID id, String md5Code, Class<T> cls) {
         var confirm = confirmRepository.findById(id).orElseThrow(ConfirmException.NotConfirm::new);
         verifyForPayload(confirm, md5Code);
@@ -47,6 +50,7 @@ public class ConfirmServiceImpl implements ConfirmService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T> T getPayload(ConfirmCypher code, Class<T> cls) {
         return getPayload(code.getConfirmId(), code.getEncrypt(), cls);
     }

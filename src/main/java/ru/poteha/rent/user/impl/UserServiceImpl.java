@@ -57,10 +57,10 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     @Transactional
-    public UUID importOAuth2(OAuth2User oAuth2User) {
+    public User importOAuth2(OAuth2User oAuth2User) {
         var user = userRepository.findByUsername(oAuth2User.getName()).orElseGet(User::new);
         userMapper.update(user, oAuth2User, true);
-        return userRepository.saveAndFlush(user).getId();
+        return userRepository.saveAndFlush(user);
     }
 
     @Override

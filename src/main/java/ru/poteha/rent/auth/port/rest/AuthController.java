@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.AuthService;
 import ru.poteha.rent.auth.impl.jpa.Auth;
+import ru.poteha.rent.auth.model.AuthCreate;
 import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
@@ -57,7 +58,7 @@ public class AuthController {
             authorize = "permitAll()"
     )
     AuthToken token(@ParameterObject @Valid ConfirmCypher confirm) {
-        var authId = confirmService.getPayload(confirm, UUID.class);
+        var authId = confirmService.getPayload(confirm, AuthCreate.class);
         return authService.createAccessToken(authId);
     }
 }

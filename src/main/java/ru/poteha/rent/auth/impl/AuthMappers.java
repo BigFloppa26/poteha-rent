@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.auth.AuthMapper;
 import ru.poteha.rent.auth.impl.jpa.Auth;
+import ru.poteha.rent.auth.model.AuthCreate;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.user.impl.jpa.User;
@@ -38,16 +39,19 @@ class AuthMappers implements AuthMapper {
         return authShort;
     }
 
-    Auth fromUser(HttpServletRequest rq, UUID userId) {
-        return fromUser(rq, em.find(User.class, userId));
+    AuthCreate toCreate(HttpServletRequest rq, User user) {
+        var target = new AuthCreate();
+        target.setUserAgent(rq.getHeader(HttpHeaders.USER_AGENT));
+        target.setUserId(user.getId());
+        return target;
     }
 
-    Auth fromUser(HttpServletRequest rq, User user) {
-        var auth = new Auth();
-        auth.setJti(UUID.randomUUID().toString());
-        auth.setUser(user);
-        auth.setUserAgent(rq.getHeader(HttpHeaders.USER_AGENT));
-        return auth;
+    Auth fromCreate(AuthCreate model) {
+        var target = new Auth();
+        target.setUserAgent(model.getUserAgent());
+        target.setUser(em.find(User.class, model.getUserId()));
+        target.setJti(UUID.randomUUID().toString());
+        return target;
     }
 
     AuthToken toAuthToken(Auth auth, long expires, Supplier<String> accessToken) {

@@ -37,9 +37,10 @@ public class User implements UserDetails {
     private String password;
     private boolean enabled;
 
-    private boolean twoFa;
+    private String firstName;
 
     private Integer failedPwdAttempts;
 
-    private String firstName;
+    private boolean confirmChangePwd;
+    private boolean confirmAuth;
 }
