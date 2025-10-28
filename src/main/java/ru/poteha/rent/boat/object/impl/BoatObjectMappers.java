@@ -6,15 +6,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.boat.object.BoatObjectMapper;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
-import ru.poteha.rent.boat.object.impl.jpa.BoatOption;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate;
-import ru.poteha.rent.boat.object.model.BoatObjectCreate.BoatObjectOption;
 import ru.poteha.rent.boat.object.model.BoatObjectShort;
+import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.itemstatic.option.impl.jpa.Option;
-import ru.poteha.rent.user.impl.jpa.User;
 
-import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -30,7 +27,11 @@ class BoatObjectMappers implements BoatObjectMapper {
         target.setName(model.getName());
         target.setPoint(em.getReference(BoatPoint.class, model.getPointId()));
         target.setDescription(model.getDescription());
-        target.setOptions(model.getOptions().stream().map(this::map).toList());
+        target.setOptions(model.getOptions().stream().map(o -> {
+            var boatOption = new BoatOption();
+            boatOption.setOption(em.getReference(Option.class, o.getOptionId()));
+            return boatOption;
+        }).toList());
         return target;
     }
 
@@ -41,12 +42,6 @@ class BoatObjectMappers implements BoatObjectMapper {
         target.setId(object.getId());
         target.setName(object.getName());
         target.setDescription(object.getDescription());
-        return target;
-    }
-
-    private BoatOption map(BoatObjectOption model) {
-        var target = new BoatOption();
-        target.setOption(em.getReference(Option.class, model.getId()));
         return target;
     }
 

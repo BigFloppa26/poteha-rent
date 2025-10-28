@@ -5,11 +5,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,9 +34,12 @@ public class BoatObject {
     private boolean enabled;
     private String name;
 
-    @ElementCollection
-    @JoinTable(name = "APP_BOAT_OPTION", joinColumns = @JoinColumn(name = "BOAT_ID"))
-    private List<BoatOption> options = new ArrayList<>();
+    @OneToMany(
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JoinColumn(name = "BOAT_ID")
+    private List<BoatOption> options;
 
     private BigDecimal weekendPricePerHour;
     private BigDecimal weekdayPricePerHour;

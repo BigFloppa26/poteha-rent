@@ -29,7 +29,7 @@ public class BoatObjectServiceImpl implements BoatObjectService {
     @Override
     @Transactional
     public void createObject(UUID userId, BoatObjectCreate model) {
-        if (!boatPointService.isMyPoint(userId, model.getPointId()))
+        if (!boatPointService.isMyPoint(model.getPointId(), userId))
             throw new RuntimeException("Point not present in boat");
 
         var object = boatObjectMapper.fromCreate(model);

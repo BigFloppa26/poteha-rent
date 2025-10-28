@@ -19,6 +19,6 @@ public class BoatObjectCreate {
     @Getter
     public static class BoatObjectOption {
         @NotBlank
-        private String id;
+        private String optionId;
     }
 }
