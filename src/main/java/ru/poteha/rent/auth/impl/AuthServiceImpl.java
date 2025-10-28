@@ -79,7 +79,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthToken createAccessToken(UUID authId) {
-        var auth = authRepository.findByUserId(authId).orElseThrow(AuthException.NotFound::new);
+        var auth = authRepository.findById(authId).orElseThrow(AuthException.NotFound::new);
         if (auth.isEnabled()) {
             throw new AuthException.Enabled();
         }
@@ -164,7 +164,7 @@ public class AuthServiceImpl implements AuthService {
 
     void createToken(Auth auth, HttpServletRequest rq, HttpServletResponse rp) {
         handle(rp, confirmService.generateAndSend(auth.isEnabled(), () -> {
-            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", auth.getUser().getId());
+            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", auth.getId());
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(auth.getUser().getUsername())
                     .type(NotificationType.EMAIL)
