@@ -17,15 +17,14 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping(
-        path = "/boat/{boatId}/review"
-)
+@RequestMapping("/boat")
 @RequiredArgsConstructor
 public class BoatReviewController {
 
     private final BoatReviewService reviewService;
 
     @ApiOperation(
+            path = "/{boatId}/review",
             method = RequestMethod.POST,
             description = "Написать комментарий",
             tags = "Лодки"
@@ -37,6 +36,7 @@ public class BoatReviewController {
     }
 
     @ApiOperation(
+            path = "/{boatId}/review",
             method = RequestMethod.GET,
             description = "Просмотр комментариев",
             tags = "Лодки"

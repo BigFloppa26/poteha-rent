@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import static jakarta.persistence.CascadeType.*;
+
 @Setter
 @Getter
 @Entity
@@ -34,10 +36,7 @@ public class BoatObject {
     private boolean enabled;
     private String name;
 
-    @OneToMany(
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(cascade = ALL)
     @JoinColumn(name = "BOAT_ID")
     private List<BoatOption> options;
 
