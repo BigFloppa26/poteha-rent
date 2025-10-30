@@ -6,29 +6,35 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.poteha.rent.boat.object.BoatObjectRepository;
+import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject_;
 import ru.poteha.rent.reserved.ReserveRepository;
 import ru.poteha.rent.reserved.ReserveService;
-import ru.poteha.rent.reserved.impl.jpa.ReserveBoat_;
+import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.impl.jpa.Reserve_;
+import ru.poteha.rent.reserved.model.ReserveCreate;
+import ru.poteha.rent.reserved.model.ReserveCreate.*;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.impl.jpa.User_;
+
+import java.time.LocalDateTime;
+import java.util.*;
 
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReserveServiceImpl implements ReserveService {
+    private final BoatObjectRepository boatRepository;
     private final ReserveRepository reserveRepository;
     private final ReserveMappers reserveMapper;
 
     @Override
     public Page<ReserveShort> searchBy(ReserveSearch search, Pageable page) {
         return reserveRepository.findBy(Specification.allOf(
-                (rt, cq, cb) -> search.getBoatId() != null
-                        ? rt.get(Reserve_.BOATS).get(ReserveBoat_.BOAT).get(BoatObject_.ID).in(search.getBoatId())
-                        : null,
                 (rt, cq, cb) -> cb.and(
                         cb.between(rt.get(Reserve_.START_RESERVE), search.getStartDate(), search.getEndDate()),
                         cb.between(rt.get(Reserve_.END_RESERVE), search.getStartDate(), search.getEndDate())
@@ -40,6 +46,37 @@ public class ReserveServiceImpl implements ReserveService {
                         ? cb.equal(rt.get(Reserve_.OWNER).get(User_.ID), search.getOwnerId())
                         : null
         ), query -> query.page(page).map(reserveMapper::toShort));
+    }
+
+    @Override
+    public boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats) {
+        return reserveRepository.exists((rt, cq, cb) -> cb.and(
+                rt.get(Reserve_.OBJECTS).get(ReserveObject_.BOAT).get(BoatObject_.ID).in(boats),
+                cb.between(rt.get(Reserve_.START_RESERVE), start, end),
+                cb.between(rt.get(Reserve_.END_RESERVE), start, end)
+        ));
+    }
+
+    @Override
+    @Transactional
+    public ReserveShort createReserve(ReserveCreate create, UUID userId) {
+        var boatMap = reserveMapper.mapCreateBoat(create.getBoats());
+        var optionMap = reserveMapper.mapCreateOptions(boatMap.values());
+
+        if (isReservedTimeByBoats(create.getStartReserve(), create.getEndReserve(), boatMap.keySet()))
+            throw new RuntimeException("На указанное время уже есть бронь");
+        var boats = boatRepository.findByIdIn(boatMap.keySet());
+        if (boats.size() != boatMap.size())
+            throw new RuntimeException("Ошибка при бронировании");
+
+        var reserve = reserveMapper.fromCreate(create);
+        boats.parallelStream()
+                .peek(it -> reserveMapper.updateReserve(reserve, it, boatMap.get(it.getId())))
+                .map(BoatObject::getOptions).flatMap(Collection::stream)
+                .peek(it -> reserveMapper.updateReserve(reserve, it, optionMap.get(it.getId())))
+                .forEach(it -> log.debug("Найдено {}", it.getName()));
+
+        return reserveMapper.toShort(reserveRepository.save(reserve));
     }
 
 }

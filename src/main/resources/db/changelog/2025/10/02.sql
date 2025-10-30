@@ -19,3 +19,27 @@ create index idx_boat_option_option on app_boat_option (option_id);
 
 --changeset migration:202509_02_4
 create index idx_boat_option_boat on app_boat_option (boat_id);
+
+--changeset migration:202509_02_5
+drop table app_reserve_option;
+
+--changeset migration:202509_02_6
+drop table app_reserve_boat;
+
+--changeset migration:202509_02_7
+create table app_reserve_object
+(
+    reserve_id uuid,
+    option_id  uuid,
+    boat_id    uuid,
+    name       varchar
+);
+
+--changeset migration:202509_02_8
+create index idx_reserve_object_reserve on app_reserve_object (reserve_id);
+
+--changeset migration:202509_02_9
+create index idx_reserve_object_option on app_reserve_object (option_id);
+
+--changeset migration:202509_02_10
+create index idx_reserve_object_boat on app_reserve_object (boat_id);

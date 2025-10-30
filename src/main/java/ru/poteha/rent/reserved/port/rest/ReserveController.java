@@ -1,11 +1,13 @@
 package ru.poteha.rent.reserved.port.rest;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,6 +15,7 @@ import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.ReserveService;
+import ru.poteha.rent.reserved.model.ReserveCreate;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
@@ -39,6 +42,16 @@ public class ReserveController {
                                     @ParameterObject Pageable page) {
         reserveMapper.updateSearch(search, roles, userId);
         return new PagedModel<>(reserveService.searchBy(search, page));
+    }
+
+    @ApiOperation(
+            method = RequestMethod.POST,
+            description = "",
+            tags = "Аренда"
+    )
+    ReserveShort createReserve(@RequestBody @Valid ReserveCreate reserve,
+                               @AuthenticationPrincipal UUID userId) {
+        return reserveService.createReserve(reserve, userId);
     }
 
 }

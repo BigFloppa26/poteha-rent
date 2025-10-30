@@ -41,10 +41,6 @@ public class Reserve {
     private User owner;
 
     @ElementCollection
-    @JoinTable(name = "APP_RESERVE_BOAT")
-    private List<ReserveBoat> boats = new ArrayList<>();
-
-    @ElementCollection
-    @JoinTable(name = "APP_RESERVE_OPTION")
-    private List<ReserveOption> options = new ArrayList<>();
+    @JoinTable(name = "APP_RESERVE_OBJECT")
+    private List<ReserveObject> objects = new ArrayList<>();
 }

@@ -3,14 +3,18 @@ package ru.poteha.rent.reserved.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
+import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
+import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
+import ru.poteha.rent.reserved.model.ReserveCreate;
+import ru.poteha.rent.reserved.model.ReserveCreate.*;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -26,9 +30,51 @@ class ReserveMappers implements ReserveMapper {
         }
     }
 
-    public ReserveShort toShort(Reserve reserve) {
+    Reserve fromCreate(ReserveCreate create) {
+        var reserve = new Reserve();
+        reserve.setStartReserve(create.getStartReserve());
+        reserve.setEndReserve(create.getEndReserve());
+        return reserve;
+    }
+
+    void updateReserve(Reserve reserve, BoatObject boat, ReserveCreateBoat createBoat) {
+        var object = new ReserveObject();
+        object.setName(boat.getName());
+        object.setBoat(boat);
+        updateReserve(reserve, object);
+    }
+
+    void updateReserve(Reserve reserve, BoatOption option, ReserveCreateOption createOption) {
+        var object = new ReserveObject();
+        object.setName(option.getName());
+        object.setOption(option);
+        updateReserve(reserve, object);
+    }
+
+    void updateReserve(Reserve reserve, ReserveObject reserveObject) {
+        reserve.getObjects().add(reserveObject);
+    }
+
+    ReserveShort toShort(Reserve reserve) {
         var target = new ReserveShort();
         target.setId(reserve.getId());
         return target;
+    }
+
+    Map<UUID, ReserveCreateBoat> mapCreateBoat(Collection<ReserveCreateBoat> boats) {
+        var map = new HashMap<UUID, ReserveCreateBoat>();
+        boats.forEach(boat -> map.put(boat.getId(), boat));
+        return map;
+    }
+
+    Map<UUID, ReserveCreateOption> mapCreateOptions(Collection<ReserveCreateBoat> boats) {
+        var map = new HashMap<UUID, ReserveCreateOption>();
+        boats.forEach(boat -> putIfPresent(map, boat.getOptions()));
+        return map;
+    }
+
+    private void putIfPresent(Map<UUID, ReserveCreateOption> map, List<ReserveCreateOption> options) {
+        if (options != null) for (var option : options)
+            map.put(option.getId(), option);
     }
 }
