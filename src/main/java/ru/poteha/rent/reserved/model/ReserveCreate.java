@@ -1,5 +1,6 @@
 package ru.poteha.rent.reserved.model;
 
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -15,7 +16,9 @@ public class ReserveCreate {
     @NotEmpty
     private List<ReserveCreateBoat> boats;
 
+    @Future
     private LocalDateTime startReserve;
+    @Future
     private LocalDateTime endReserve;
 
     @Setter

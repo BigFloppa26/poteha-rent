@@ -16,11 +16,8 @@ import ru.poteha.rent.reserved.ReserveService;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.impl.jpa.Reserve_;
-import ru.poteha.rent.reserved.model.ReserveCreate;
+import ru.poteha.rent.reserved.model.*;
 import ru.poteha.rent.reserved.model.ReserveCreate.*;
-import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveSearch;
-import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.LocalDateTime;
@@ -64,20 +61,20 @@ public class ReserveServiceImpl implements ReserveService {
         var optionMap = reserveMapper.mapCreateOptions(boatMap.values());
 
         if (isReservedTimeByBoats(create.getStartReserve(), create.getEndReserve(), boatMap.keySet()))
-            throw new RuntimeException("На указанное время уже есть бронь");
+            throw new ReserveException.ReserveIsBusy();
         var boats = boatRepository.findByIdIn(boatMap.keySet());
         if (boats.size() != boatMap.size())
-            throw new RuntimeException("Ошибка при бронировании");
+            throw new ReserveException.BoatNotFound();
 
         var reserve = reserveMapper.fromCreate(create);
-        boats.parallelStream()
-                .peek(it -> verifyPoint(reserve, it))
-                .peek(it -> reserveMapper.updateReserve(reserve, it, boatMap.get(it.getId())))
-                .map(BoatObject::getOptions)
-                .flatMap(Collection::stream)
-                .peek(it -> reserveMapper.updateReserve(reserve, it, optionMap.get(it.getId())))
-                .peek(it -> verifyPoint(reserve, it))
-                .forEach(it -> log.debug("Обработана {}", it.getName()));
+        for (var boat : boats) {
+            verifyPoint(reserve, boat);
+            reserveMapper.updateReserve(reserve, boat, boatMap.get(boat.getId()));
+            if (boat.getOptions() != null) for (var option : boat.getOptions()) {
+                reserveMapper.updateReserve(reserve, option, optionMap.get(option.getId()));
+                verifyPoint(reserve, option);
+            }
+        }
 
         return reserveMapper.toDetail(reserveRepository.saveAndFlush(reserve));
     }
@@ -88,7 +85,7 @@ public class ReserveServiceImpl implements ReserveService {
 
     void verifyPoint(Reserve reserve, BoatObject boat) {
         if (reserve.getPoint() != null && reserve.getPoint().getId() != boat.getPoint().getId())
-            throw new RuntimeException("Бронь только для одной точки");
+            throw new ReserveException.OnlySinglePoint();
         reserveMapper.updateReserve(reserve, boat.getPoint());
     }
 
