@@ -46,3 +46,9 @@ create index idx_reserve_object_boat on app_reserve_object (boat_id);
 
 --changeset migration:202509_02_11
 alter table app_reserve rename column owner_id to point_id;
+
+--changeset migration:202509_02_12
+create index idx_reserve_start on app_reserve (start_reserve desc);
+
+--changeset migration:202509_02_13
+create index idx_reserve_end on app_reserve (end_reserve desc);
