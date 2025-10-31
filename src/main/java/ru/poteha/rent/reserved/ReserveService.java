@@ -3,6 +3,7 @@ package ru.poteha.rent.reserved;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import ru.poteha.rent.reserved.model.ReserveCreate;
+import ru.poteha.rent.reserved.model.ReserveDetail;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 
@@ -15,5 +16,5 @@ public interface ReserveService {
 
     boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats);
 
-    ReserveShort createReserve(ReserveCreate reserve, UUID userId);
+    ReserveDetail createReserve(ReserveCreate reserve, UUID userId);
 }

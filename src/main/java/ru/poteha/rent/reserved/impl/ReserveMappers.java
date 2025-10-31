@@ -11,6 +11,8 @@ import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
 import ru.poteha.rent.reserved.model.ReserveCreate;
 import ru.poteha.rent.reserved.model.ReserveCreate.*;
+import ru.poteha.rent.reserved.model.ReserveDetail;
+import ru.poteha.rent.reserved.model.ReserveDetail.*;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
@@ -30,6 +32,25 @@ class ReserveMappers implements ReserveMapper {
         if (userRoles.contains(Role.OWNER) && userRoles.size() > 1) {
             search.setOwnerId(userId);
         }
+    }
+
+    @Override
+    public ReserveShort toShort(Reserve reserve) {
+        var target = new ReserveShort();
+        target.setId(reserve.getId());
+        return target;
+    }
+
+    @Override
+    public ReserveDetail toDetail(Reserve reserve) {
+        var target = new ReserveDetail();
+        target.setId(reserve.getId());
+        target.setStatus(reserve.getStatus());
+        target.setCreated(reserve.getCreated());
+        target.setModified(reserve.getModified());
+        target.setStartReserve(reserve.getStartReserve());
+        target.setEndReserve(reserve.getEndReserve());
+        return target;
     }
 
     Reserve fromCreate(ReserveCreate create) {
@@ -57,12 +78,6 @@ class ReserveMappers implements ReserveMapper {
         object.setName(option.getName());
         object.setOption(option);
         updateReserve(reserve, object);
-    }
-
-    ReserveShort toShort(Reserve reserve) {
-        var target = new ReserveShort();
-        target.setId(reserve.getId());
-        return target;
     }
 
     Map<UUID, ReserveCreateBoat> mapCreateBoat(Collection<ReserveCreateBoat> boats) {

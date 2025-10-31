@@ -16,6 +16,7 @@ import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.ReserveService;
 import ru.poteha.rent.reserved.model.ReserveCreate;
+import ru.poteha.rent.reserved.model.ReserveDetail;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
@@ -49,8 +50,8 @@ public class ReserveController {
             description = "",
             tags = "Аренда"
     )
-    ReserveShort createReserve(@RequestBody @Valid ReserveCreate reserve,
-                               @AuthenticationPrincipal UUID userId) {
+    ReserveDetail createReserve(@RequestBody @Valid ReserveCreate reserve,
+                                @AuthenticationPrincipal UUID userId) {
         return reserveService.createReserve(reserve, userId);
     }
 

@@ -18,6 +18,7 @@ import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.model.ReserveCreate;
 import ru.poteha.rent.reserved.model.ReserveCreate.*;
+import ru.poteha.rent.reserved.model.ReserveDetail;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.impl.jpa.User_;
@@ -58,7 +59,7 @@ public class ReserveServiceImpl implements ReserveService {
 
     @Override
     @Transactional
-    public ReserveShort createReserve(ReserveCreate create, UUID userId) {
+    public ReserveDetail createReserve(ReserveCreate create, UUID userId) {
         var boatMap = reserveMapper.mapCreateBoat(create.getBoats());
         var optionMap = reserveMapper.mapCreateOptions(boatMap.values());
 
@@ -78,7 +79,7 @@ public class ReserveServiceImpl implements ReserveService {
                 .peek(it -> verifyPoint(reserve, it))
                 .forEach(it -> log.debug("Обработана {}", it.getName()));
 
-        return reserveMapper.toShort(reserveRepository.save(reserve));
+        return reserveMapper.toDetail(reserveRepository.saveAndFlush(reserve));
     }
 
     void verifyPoint(Reserve reserve, BoatOption option) {
