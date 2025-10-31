@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
+import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
@@ -15,6 +16,7 @@ import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 @Slf4j
 @Component
@@ -37,6 +39,10 @@ class ReserveMappers implements ReserveMapper {
         return reserve;
     }
 
+    void updateReserve(Reserve reserve, BoatPoint point) {
+        reserve.setPoint(point);
+    }
+
     void updateReserve(Reserve reserve, BoatObject boat, ReserveCreateBoat createBoat) {
         var object = new ReserveObject();
         object.setName(boat.getName());
@@ -45,14 +51,12 @@ class ReserveMappers implements ReserveMapper {
     }
 
     void updateReserve(Reserve reserve, BoatOption option, ReserveCreateOption createOption) {
+        if (createOption == null || option.getId() != createOption.getId()) return;
+
         var object = new ReserveObject();
         object.setName(option.getName());
         object.setOption(option);
         updateReserve(reserve, object);
-    }
-
-    void updateReserve(Reserve reserve, ReserveObject reserveObject) {
-        reserve.getObjects().add(reserveObject);
     }
 
     ReserveShort toShort(Reserve reserve) {
@@ -76,5 +80,9 @@ class ReserveMappers implements ReserveMapper {
     private void putIfPresent(Map<UUID, ReserveCreateOption> map, List<ReserveCreateOption> options) {
         if (options != null) for (var option : options)
             map.put(option.getId(), option);
+    }
+
+    private void updateReserve(Reserve reserve, ReserveObject reserveObject) {
+        reserve.getObjects().add(reserveObject);
     }
 }

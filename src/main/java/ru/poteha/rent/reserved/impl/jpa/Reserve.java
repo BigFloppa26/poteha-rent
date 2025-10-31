@@ -5,9 +5,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.reserved.model.ReserveStatus;
 import ru.poteha.rent.user.impl.jpa.User;
 
+import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,10 +37,9 @@ public class Reserve {
     private ReserveStatus status;
 
     @ManyToOne
-    private User renter;
-
+    private BoatPoint point;
     @ManyToOne
-    private User owner;
+    private User renter;
 
     @ElementCollection
     @JoinTable(name = "APP_RESERVE_OBJECT")

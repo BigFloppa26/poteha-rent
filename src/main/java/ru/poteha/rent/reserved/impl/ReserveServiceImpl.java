@@ -10,8 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.boat.object.BoatObjectRepository;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject_;
+import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.ReserveRepository;
 import ru.poteha.rent.reserved.ReserveService;
+import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.model.ReserveCreate;
@@ -41,9 +43,6 @@ public class ReserveServiceImpl implements ReserveService {
                 ),
                 (rt, cq, cb) -> search.getRenterId() != null
                         ? cb.equal(rt.get(Reserve_.RENTER).get(User_.ID), search.getRenterId())
-                        : null,
-                (rt, cq, cb) -> search.getOwnerId() != null
-                        ? cb.equal(rt.get(Reserve_.OWNER).get(User_.ID), search.getOwnerId())
                         : null
         ), query -> query.page(page).map(reserveMapper::toShort));
     }
@@ -71,12 +70,25 @@ public class ReserveServiceImpl implements ReserveService {
 
         var reserve = reserveMapper.fromCreate(create);
         boats.parallelStream()
+                .peek(it -> verifyPoint(reserve, it))
                 .peek(it -> reserveMapper.updateReserve(reserve, it, boatMap.get(it.getId())))
-                .map(BoatObject::getOptions).flatMap(Collection::stream)
+                .map(BoatObject::getOptions)
+                .flatMap(Collection::stream)
                 .peek(it -> reserveMapper.updateReserve(reserve, it, optionMap.get(it.getId())))
-                .forEach(it -> log.debug("Найдено {}", it.getName()));
+                .peek(it -> verifyPoint(reserve, it))
+                .forEach(it -> log.debug("Обработана {}", it.getName()));
 
         return reserveMapper.toShort(reserveRepository.save(reserve));
+    }
+
+    void verifyPoint(Reserve reserve, BoatOption option) {
+        this.verifyPoint(reserve, option.getBoat());
+    }
+
+    void verifyPoint(Reserve reserve, BoatObject boat) {
+        if (reserve.getPoint() != null && reserve.getPoint().getId() != boat.getPoint().getId())
+            throw new RuntimeException("Бронь только для одной точки");
+        reserveMapper.updateReserve(reserve, boat.getPoint());
     }
 
 }
