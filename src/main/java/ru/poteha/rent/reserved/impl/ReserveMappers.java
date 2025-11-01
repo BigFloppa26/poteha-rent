@@ -72,7 +72,7 @@ class ReserveMappers implements ReserveMapper {
     }
 
     void updateReserve(Reserve reserve, BoatOption option, ReserveCreateOption createOption) {
-        if (createOption == null || option.getId() != createOption.getId()) return;
+        if (createOption == null || !option.getId().equals(createOption.getId())) return;
 
         var object = new ReserveObject();
         object.setName(option.getName());

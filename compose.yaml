@@ -9,6 +9,22 @@ services:
     env_file:
       - .env
 
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./env/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
   minio:
     image: minio/minio
     ports:
@@ -17,14 +33,3 @@ services:
     env_file:
       - .env
     command: server /data --console-address ":9001"
-
-  backend:
-    build: .
-    ports:
-      - "8080-8083:8080"
-    env_file:
-      - .env
-    deploy:
-      replicas: 3
-    depends_on:
-      - postgres
