@@ -4,12 +4,12 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import ru.poteha.rent.boat.base.impl.jpa.BoatBase;
 import ru.poteha.rent.boat.object.BoatObjectMapper;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate;
 import ru.poteha.rent.boat.object.model.BoatObjectShort;
 import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
-import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.itemstatic.option.impl.jpa.Option;
 
 import java.util.Optional;
@@ -25,7 +25,7 @@ class BoatObjectMappers implements BoatObjectMapper {
     BoatObject fromCreate(BoatObjectCreate model) {
         var target = new BoatObject();
         target.setName(model.getName());
-        target.setPoint(em.getReference(BoatPoint.class, model.getPointId()));
+        target.setBase(em.getReference(BoatBase.class, model.getBaseId()));
         target.setDescription(model.getDescription());
         target.setOptions(model.getOptions().stream().map(o -> {
             var boatOption = new BoatOption();

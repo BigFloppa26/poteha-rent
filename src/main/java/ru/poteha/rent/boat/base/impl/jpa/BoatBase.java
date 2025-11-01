@@ -1,4 +1,4 @@
-package ru.poteha.rent.boat.point.impl.jpa;
+package ru.poteha.rent.boat.base.impl.jpa;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -13,8 +13,8 @@ import java.util.UUID;
 @Setter
 @Getter
 @Entity
-@Table(name = "APP_BOAT_POINT")
-public class BoatPoint {
+@Table(name = "APP_BOAT_BASE")
+public class BoatBase {
 
     @Id
     @GeneratedValue
@@ -25,6 +25,10 @@ public class BoatPoint {
     @UpdateTimestamp
     private LocalDateTime modified;
 
+    private double longitude;
+    private double latitude;
+    private String address;
+
     @Embedded
     private WorkHours workHours;
 
@@ -34,4 +38,5 @@ public class BoatPoint {
 
     @ManyToOne
     private User owner;
+
 }

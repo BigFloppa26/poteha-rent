@@ -10,6 +10,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface BoatObjectRepository extends JpaRepository<BoatObject, UUID>, JpaSpecificationExecutor<BoatObject> {
-    @EntityGraph(attributePaths = {"options", "point"})
+    @EntityGraph(attributePaths = {"options", "base"})
     List<BoatObject> findByIdIn(Collection<UUID> ids);
 }

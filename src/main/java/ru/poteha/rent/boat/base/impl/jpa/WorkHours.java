@@ -1,4 +1,4 @@
-package ru.poteha.rent.boat.point.impl.jpa;
+package ru.poteha.rent.boat.base.impl.jpa;
 
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;

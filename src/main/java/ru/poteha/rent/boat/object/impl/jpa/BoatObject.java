@@ -5,8 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import ru.poteha.rent.boat.base.impl.jpa.BoatBase;
 import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
-import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ public class BoatObject {
     private UUID id;
 
     @ManyToOne
-    private BoatPoint point;
+    private BoatBase base;
 
     @CreationTimestamp
     private LocalDateTime created;

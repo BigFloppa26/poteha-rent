@@ -3,9 +3,9 @@ package ru.poteha.rent.reserved.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import ru.poteha.rent.boat.base.impl.jpa.BoatBase;
 import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
 import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
-import ru.poteha.rent.boat.point.impl.jpa.BoatPoint;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
@@ -60,8 +60,8 @@ class ReserveMappers implements ReserveMapper {
         return reserve;
     }
 
-    void updateReserve(Reserve reserve, BoatPoint point) {
-        reserve.setPoint(point);
+    void updateReserve(Reserve reserve, BoatBase base) {
+        reserve.setBase(base);
     }
 
     void updateReserve(Reserve reserve, BoatObject boat, ReserveCreateBoat createBoat) {

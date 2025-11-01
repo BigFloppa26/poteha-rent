@@ -14,7 +14,6 @@ import ru.poteha.rent.boat.object.impl.jpa.BoatObject_;
 import ru.poteha.rent.boat.object.model.BoatObjectCreate;
 import ru.poteha.rent.boat.object.model.BoatObjectSearch;
 import ru.poteha.rent.boat.object.model.BoatObjectShort;
-import ru.poteha.rent.boat.point.BoatPointService;
 
 import java.util.UUID;
 
@@ -24,14 +23,10 @@ import java.util.UUID;
 public class BoatObjectServiceImpl implements BoatObjectService {
     private final BoatObjectRepository boatObjectRepository;
     private final BoatObjectMappers boatObjectMapper;
-    private final BoatPointService boatPointService;
 
     @Override
     @Transactional
     public void createObject(UUID userId, BoatObjectCreate model) {
-        if (!boatPointService.isMyPoint(model.getPointId(), userId))
-            throw new RuntimeException("Point not present in boat");
-
         var object = boatObjectMapper.fromCreate(model);
         boatObjectRepository.save(object);
     }
@@ -39,8 +34,8 @@ public class BoatObjectServiceImpl implements BoatObjectService {
     @Override
     public Page<BoatObjectShort> searchBy(UUID userId, BoatObjectSearch search, Pageable page) {
         return boatObjectRepository.findBy(Specification.allOf(
-                (rt, cq, cb) -> search.getPoint() != null
-                        ? cb.equal(rt.get(BoatObject_.POINT), search.getPoint())
+                (rt, cq, cb) -> search.getBase() != null
+                        ? cb.equal(rt.get(BoatObject_.BASE), search.getBase())
                         : null
         ), query -> query.page(page).map(it -> aggregate(it, userId)));
     }

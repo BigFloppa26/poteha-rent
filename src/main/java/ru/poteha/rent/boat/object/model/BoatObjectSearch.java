@@ -8,5 +8,5 @@ import java.util.UUID;
 @Setter
 @Getter
 public class BoatObjectSearch {
-    private UUID point;
+    private UUID base;
 }

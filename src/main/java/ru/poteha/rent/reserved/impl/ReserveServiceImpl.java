@@ -84,9 +84,9 @@ public class ReserveServiceImpl implements ReserveService {
     }
 
     void verifyPoint(Reserve reserve, BoatObject boat) {
-        if (reserve.getPoint() != null && reserve.getPoint().getId() != boat.getPoint().getId())
+        if (reserve.getBase() != null && reserve.getBase().getId() != boat.getBase().getId())
             throw new ReserveException.OnlySinglePoint();
-        reserveMapper.updateReserve(reserve, boat.getPoint());
+        reserveMapper.updateReserve(reserve, boat.getBase());
     }
 
 }
