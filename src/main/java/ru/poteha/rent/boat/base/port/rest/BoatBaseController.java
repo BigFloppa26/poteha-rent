@@ -17,12 +17,13 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/boat/base")
+@RequestMapping("/boat")
 @RequiredArgsConstructor
 public class BoatBaseController {
     private final BoatBaseService boatBaseService;
 
     @ApiOperation(
+            path = "/base",
             method = RequestMethod.POST,
             description = "Создать лодочную базу",
             tags = "Лодки",

@@ -36,3 +36,19 @@ alter table app_reserve rename point_id to base_id;
 
 --changeset migration:202510_03_6
 drop table app_boat_point;
+
+--changeset migration:202510_03_7
+create table app_boat_liked
+(
+    id      uuid primary key,
+    created timestamp,
+    boat_id uuid,
+    user_id uuid,
+    base_id uuid
+);
+
+--changeset migration:202510_03_8
+create unique index idx_boat_liked_user_boat on app_boat_liked (user_id, boat_id);
+
+--changeset migration:202510_03_9
+create unique index idx_boat_liked_user_base on app_boat_liked (user_id, base_id);

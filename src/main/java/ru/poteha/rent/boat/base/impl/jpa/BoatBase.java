@@ -5,9 +5,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import ru.poteha.rent.boat.liked.impl.jpa.BoatLiked;
 import ru.poteha.rent.user.impl.jpa.User;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Setter
@@ -39,4 +41,6 @@ public class BoatBase {
     @ManyToOne
     private User owner;
 
+    @OneToMany(mappedBy = "base")
+    private List<BoatLiked> likedBase;
 }

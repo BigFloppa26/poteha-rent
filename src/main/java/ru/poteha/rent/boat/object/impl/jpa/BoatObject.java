@@ -6,6 +6,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.boat.base.impl.jpa.BoatBase;
+import ru.poteha.rent.boat.liked.impl.jpa.BoatLiked;
 import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 
 import java.math.BigDecimal;
@@ -45,4 +46,7 @@ public class BoatObject {
 
     private BigDecimal weekendPricePerDay;
     private BigDecimal weekdayPricePerDay;
+
+    @OneToMany(mappedBy = "boat")
+    private List<BoatLiked> likedBoats;
 }
