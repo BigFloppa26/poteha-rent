@@ -68,22 +68,24 @@ public class ReserveServiceImpl implements ReserveService {
 
         var reserve = reserveMapper.fromCreate(create);
         for (var boat : boats) {
-            verifyPoint(reserve, boat);
+            verifyBase(reserve, boat);
             reserveMapper.updateReserve(reserve, boat, boatMap.get(boat.getId()));
             if (boat.getOptions() != null) for (var option : boat.getOptions()) {
                 reserveMapper.updateReserve(reserve, option, optionMap.get(option.getId()));
-                verifyPoint(reserve, option);
+                verifyBase(reserve, option);
             }
         }
 
         return reserveMapper.toDetail(reserveRepository.saveAndFlush(reserve));
     }
 
-    void verifyPoint(Reserve reserve, BoatOption option) {
-        this.verifyPoint(reserve, option.getBoat());
+    void verifyBase(Reserve reserve, BoatOption option) {
+        this.verifyBase(reserve, option.getBoat());
     }
 
-    void verifyPoint(Reserve reserve, BoatObject boat) {
+    void verifyBase(Reserve reserve, BoatObject boat) {
+        if (boat.getBase() == null)
+            throw new ReserveException.BoatNotFound();
         if (reserve.getBase() != null && reserve.getBase().getId() != boat.getBase().getId())
             throw new ReserveException.OnlySinglePoint();
         reserveMapper.updateReserve(reserve, boat.getBase());

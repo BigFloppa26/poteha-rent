@@ -33,3 +33,6 @@ alter table app_boat_object rename point_id to base_id;
 
 --changeset migration:202510_03_5
 alter table app_reserve rename point_id to base_id;
+
+--changeset migration:202510_03_6
+drop table app_boat_point;
