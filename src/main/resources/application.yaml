@@ -48,7 +48,6 @@ spring:
     banner-mode: off
   mvc:
     problemdetails.enabled: true
-    log-request-details: true
   web:
     locale: ru
   mail:
