@@ -4,8 +4,8 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
-import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
-import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
+import ru.poteha.rent.boats.boat.impl.jpa.Boat;
+import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 
 @Setter
 @Getter
@@ -13,10 +13,9 @@ import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
 public class ReserveObject {
 
     @ManyToOne
-    private BoatOption option;
-
+    private Boat boat;
     @ManyToOne
-    private BoatObject boat;
+    private BoatOption option;
 
     private String name;
 }

@@ -7,17 +7,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.poteha.rent.boat.object.BoatObjectRepository;
-import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
-import ru.poteha.rent.boat.object.impl.jpa.BoatObject_;
-import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
+import ru.poteha.rent.boats.boat.BoatRepository;
+import ru.poteha.rent.boats.boat.impl.jpa.Boat;
+import ru.poteha.rent.boats.boat.impl.jpa.Boat_;
+import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.ReserveRepository;
 import ru.poteha.rent.reserved.ReserveService;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.model.*;
-import ru.poteha.rent.reserved.model.ReserveCreate.*;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.LocalDateTime;
@@ -28,8 +27,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class ReserveServiceImpl implements ReserveService {
-    private final BoatObjectRepository boatRepository;
     private final ReserveRepository reserveRepository;
+    private final BoatRepository boatRepository;
     private final ReserveMappers reserveMapper;
 
     @Override
@@ -48,7 +47,7 @@ public class ReserveServiceImpl implements ReserveService {
     @Override
     public boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats) {
         return reserveRepository.exists((rt, cq, cb) -> cb.and(
-                rt.get(Reserve_.OBJECTS).get(ReserveObject_.BOAT).get(BoatObject_.ID).in(boats),
+                rt.get(Reserve_.OBJECTS).get(ReserveObject_.BOAT).get(Boat_.ID).in(boats),
                 cb.between(rt.get(Reserve_.START_RESERVE), start, end),
                 cb.between(rt.get(Reserve_.END_RESERVE), start, end)
         ));
@@ -62,7 +61,7 @@ public class ReserveServiceImpl implements ReserveService {
 
         if (isReservedTimeByBoats(create.getStartReserve(), create.getEndReserve(), boatMap.keySet()))
             throw new ReserveException.ReserveIsBusy();
-        var boats = boatRepository.findByIdIn(boatMap.keySet());
+        var boats = boatRepository.findAllById(boatMap.keySet());
         if (boats.size() != boatMap.size())
             throw new ReserveException.BoatNotFound();
 
@@ -83,7 +82,7 @@ public class ReserveServiceImpl implements ReserveService {
         this.verifyBase(reserve, option.getBoat());
     }
 
-    void verifyBase(Reserve reserve, BoatObject boat) {
+    void verifyBase(Reserve reserve, Boat boat) {
         if (boat.getBase() == null)
             throw new ReserveException.BoatNotFound();
         if (reserve.getBase() != null && reserve.getBase().getId() != boat.getBase().getId())

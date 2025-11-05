@@ -3,22 +3,20 @@ package ru.poteha.rent.reserved.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import ru.poteha.rent.boat.base.impl.jpa.BoatBase;
-import ru.poteha.rent.boat.object.impl.jpa.BoatObject;
-import ru.poteha.rent.boat.option.impl.jpa.BoatOption;
+import ru.poteha.rent.base.base.impl.jpa.Base;
+import ru.poteha.rent.boats.boat.impl.jpa.Boat;
+import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.ReserveMapper;
 import ru.poteha.rent.reserved.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
 import ru.poteha.rent.reserved.model.ReserveCreate;
 import ru.poteha.rent.reserved.model.ReserveCreate.*;
 import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveDetail.*;
 import ru.poteha.rent.reserved.model.ReserveSearch;
 import ru.poteha.rent.reserved.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.*;
-import java.util.function.Supplier;
 
 @Slf4j
 @Component
@@ -60,11 +58,11 @@ class ReserveMappers implements ReserveMapper {
         return reserve;
     }
 
-    void updateReserve(Reserve reserve, BoatBase base) {
+    void updateReserve(Reserve reserve, Base base) {
         reserve.setBase(base);
     }
 
-    void updateReserve(Reserve reserve, BoatObject boat, ReserveCreateBoat createBoat) {
+    void updateReserve(Reserve reserve, Boat boat, ReserveCreateBoat createBoat) {
         var object = new ReserveObject();
         object.setName(boat.getName());
         object.setBoat(boat);
