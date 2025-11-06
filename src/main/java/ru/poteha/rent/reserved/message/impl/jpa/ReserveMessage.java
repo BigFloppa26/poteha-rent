@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.user.impl.jpa.User;
 
@@ -29,5 +31,6 @@ public class ReserveMessage {
     private User user;
 
     private String message;
+    @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> attachments;
 }
