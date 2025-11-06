@@ -46,4 +46,8 @@ public class BaseMessageMappers implements BaseMessageMapper {
         target.setUser(em.getReference(User.class, userId));
         return target;
     }
+
+    void setReply(BaseMessage message, BaseMessageCreate create, UUID baseId, UUID userId) {
+        message.setReply(this.fromCreate(create, baseId, userId));
+    }
 }
