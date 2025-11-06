@@ -7,5 +7,5 @@ import ru.poteha.rent.base.base.impl.jpa.Base;
 import java.util.UUID;
 
 public interface BaseRepository extends JpaRepository<Base, UUID>, JpaSpecificationExecutor<Base> {
-
+    boolean existsByIdAndOwnerId(UUID id, UUID ownerId);
 }

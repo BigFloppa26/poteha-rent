@@ -24,4 +24,9 @@ public class BaseServiceImpl implements BaseService {
         var base = baseMapper.fromCreate(model, ownerId);
         return baseMapper.toDetail(baseRepository.save(base));
     }
+
+    @Override
+    public boolean isMyBase(UUID ownerId, UUID baseId) {
+        return baseRepository.existsByIdAndOwnerId(baseId, ownerId);
+    }
 }

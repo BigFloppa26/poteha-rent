@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface BaseService {
     BaseDetail createBase(BaseCreate model, UUID ownerId);
+
+    boolean isMyBase(UUID ownerId, UUID baseId);
 }
