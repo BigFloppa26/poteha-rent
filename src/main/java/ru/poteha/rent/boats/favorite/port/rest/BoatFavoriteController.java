@@ -38,7 +38,7 @@ public class BoatFavoriteController {
             tags = "Лодка"
     )
     void removeFavorite(@PathVariable UUID boatId, @AuthenticationPrincipal UUID userId) {
-        boatFavoriteService.addBoatFavorite(boatId, userId);
+        boatFavoriteService.removeBoatFavorite(boatId, userId);
     }
 
 }
