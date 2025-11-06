@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.port.rest;
+package ru.poteha.rent.reserved.reserve.port.rest;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
-import ru.poteha.rent.reserved.ReserveMapper;
-import ru.poteha.rent.reserved.ReserveService;
-import ru.poteha.rent.reserved.model.ReserveCreate;
-import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveSearch;
-import ru.poteha.rent.reserved.model.ReserveShort;
+import ru.poteha.rent.reserved.reserve.ReserveMapper;
+import ru.poteha.rent.reserved.reserve.ReserveService;
+import ru.poteha.rent.reserved.reserve.model.ReserveCreate;
+import ru.poteha.rent.reserved.reserve.model.ReserveDetail;
+import ru.poteha.rent.reserved.reserve.model.ReserveSearch;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.List;

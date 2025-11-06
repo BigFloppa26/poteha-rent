@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.model;
+package ru.poteha.rent.reserved.reserve.model;
 
 import lombok.Getter;
 import lombok.Setter;

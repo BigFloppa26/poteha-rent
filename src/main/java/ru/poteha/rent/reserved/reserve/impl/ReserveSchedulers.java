@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.impl;
+package ru.poteha.rent.reserved.reserve.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

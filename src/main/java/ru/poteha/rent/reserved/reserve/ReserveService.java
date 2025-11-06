@@ -1,11 +1,11 @@
-package ru.poteha.rent.reserved;
+package ru.poteha.rent.reserved.reserve;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import ru.poteha.rent.reserved.model.ReserveCreate;
-import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveSearch;
-import ru.poteha.rent.reserved.model.ReserveShort;
+import ru.poteha.rent.reserved.reserve.model.ReserveCreate;
+import ru.poteha.rent.reserved.reserve.model.ReserveDetail;
+import ru.poteha.rent.reserved.reserve.model.ReserveSearch;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort;
 
 import java.time.LocalDateTime;
 import java.util.Collection;

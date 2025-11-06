@@ -1,9 +1,9 @@
-package ru.poteha.rent.reserved;
+package ru.poteha.rent.reserved.reserve;
 
-import ru.poteha.rent.reserved.impl.jpa.Reserve;
-import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveSearch;
-import ru.poteha.rent.reserved.model.ReserveShort;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
+import ru.poteha.rent.reserved.reserve.model.ReserveDetail;
+import ru.poteha.rent.reserved.reserve.model.ReserveSearch;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.impl;
+package ru.poteha.rent.reserved.reserve.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,12 +11,12 @@ import ru.poteha.rent.boats.boat.BoatRepository;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat_;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
-import ru.poteha.rent.reserved.ReserveRepository;
-import ru.poteha.rent.reserved.ReserveService;
-import ru.poteha.rent.reserved.impl.jpa.Reserve;
-import ru.poteha.rent.reserved.impl.jpa.ReserveObject_;
-import ru.poteha.rent.reserved.impl.jpa.Reserve_;
-import ru.poteha.rent.reserved.model.*;
+import ru.poteha.rent.reserved.reserve.ReserveRepository;
+import ru.poteha.rent.reserved.reserve.ReserveService;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
+import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject_;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve_;
+import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.impl;
+package ru.poteha.rent.reserved.reserve.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -6,14 +6,14 @@ import org.springframework.stereotype.Component;
 import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
-import ru.poteha.rent.reserved.ReserveMapper;
-import ru.poteha.rent.reserved.impl.jpa.Reserve;
-import ru.poteha.rent.reserved.impl.jpa.ReserveObject;
-import ru.poteha.rent.reserved.model.ReserveCreate;
-import ru.poteha.rent.reserved.model.ReserveCreate.*;
-import ru.poteha.rent.reserved.model.ReserveDetail;
-import ru.poteha.rent.reserved.model.ReserveSearch;
-import ru.poteha.rent.reserved.model.ReserveShort;
+import ru.poteha.rent.reserved.reserve.ReserveMapper;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
+import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject;
+import ru.poteha.rent.reserved.reserve.model.ReserveCreate;
+import ru.poteha.rent.reserved.reserve.model.ReserveCreate.*;
+import ru.poteha.rent.reserved.reserve.model.ReserveDetail;
+import ru.poteha.rent.reserved.reserve.model.ReserveSearch;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.*;

@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.impl.jpa;
+package ru.poteha.rent.reserved.reserve.impl.jpa;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -6,7 +6,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.base.base.impl.jpa.Base;
-import ru.poteha.rent.reserved.model.ReserveStatus;
+import ru.poteha.rent.reserved.reserve.model.ReserveStatus;
 import ru.poteha.rent.user.impl.jpa.User;
 
 import java.time.LocalDateTime;

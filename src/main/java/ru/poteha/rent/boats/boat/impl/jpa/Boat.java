@@ -9,7 +9,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.boats.favorite.impl.jpa.BoatFavorite;
-import ru.poteha.rent.boats.message.impl.jpa.BoatMessage;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 
 import java.math.BigDecimal;
@@ -46,9 +45,6 @@ public class Boat {
     @OneToMany(cascade = ALL)
     @JoinColumn(name = "BOAT_ID")
     private List<BoatOption> options;
-
-    @OneToMany(mappedBy = "boat")
-    private List<BoatMessage> messages;
 
     @OneToMany(mappedBy = "boat")
     private List<BoatFavorite> favorites;

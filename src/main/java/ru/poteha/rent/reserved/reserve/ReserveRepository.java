@@ -1,8 +1,8 @@
-package ru.poteha.rent.reserved;
+package ru.poteha.rent.reserved.reserve;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import ru.poteha.rent.reserved.impl.jpa.Reserve;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 
 import java.util.UUID;
 

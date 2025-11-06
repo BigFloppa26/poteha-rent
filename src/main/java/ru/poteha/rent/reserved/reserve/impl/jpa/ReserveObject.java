@@ -1,4 +1,4 @@
-package ru.poteha.rent.reserved.impl.jpa;
+package ru.poteha.rent.reserved.reserve.impl.jpa;
 
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.ManyToOne;
