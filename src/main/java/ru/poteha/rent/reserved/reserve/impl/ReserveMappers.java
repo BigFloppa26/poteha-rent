@@ -9,11 +9,8 @@ import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.reserve.ReserveMapper;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject;
-import ru.poteha.rent.reserved.reserve.model.ReserveCreate;
+import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveCreate.*;
-import ru.poteha.rent.reserved.reserve.model.ReserveDetail;
-import ru.poteha.rent.reserved.reserve.model.ReserveSearch;
-import ru.poteha.rent.reserved.reserve.model.ReserveShort;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.*;
@@ -55,6 +52,7 @@ class ReserveMappers implements ReserveMapper {
         var reserve = new Reserve();
         reserve.setStartReserve(create.getStartReserve());
         reserve.setEndReserve(create.getEndReserve());
+        reserve.setStatus(ReserveStatus.PENDING);
         return reserve;
     }
 
