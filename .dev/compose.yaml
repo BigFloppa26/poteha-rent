@@ -1,0 +1,46 @@
+version: '3.9'
+
+services:
+
+  postgres:
+    container_name: poteha-db
+    image: postgres:18-alpine
+    ports:
+      - "5432:5432"
+    env_file:
+      - postgres/local.env
+
+  minio:
+    container_name: poteha-s3
+    image: lphoward/fake-s3
+    ports:
+      - "4569:4569"
+
+  smtp:
+    container_name: poteha-mail
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    env_file:
+      - mailhog/local.env
+
+  prometheus:
+    container_name: poteha-prom
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    container_name: poteha-grafana
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    env_file:
+      - grafana/local.env
+    depends_on:
+      - prometheus
+    volumes:
+      - ./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro

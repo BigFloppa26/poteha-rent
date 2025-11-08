@@ -96,7 +96,7 @@ public class NotificationServiceImpl implements NotificationService {
             helper.setTo(notification.getRecipient());
             helper.setFrom(jms.getUsername());
 
-            //mailSender.send(message);
+            mailSender.send(message);
         }
     }
 
