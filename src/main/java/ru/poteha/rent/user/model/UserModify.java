@@ -20,7 +20,7 @@ public class UserModify {
     @Setter
     @Getter
     public static class BecomeOwner {
-
+        private String name;
     }
 
 }
