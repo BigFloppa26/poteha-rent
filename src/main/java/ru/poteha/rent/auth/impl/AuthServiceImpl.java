@@ -141,8 +141,8 @@ public class AuthServiceImpl implements AuthService {
             var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", authModel);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(authUser.getUsername())
+                    .template("authenticateUsr.ftl")
                     .type(NotificationType.EMAIL)
-                    .template("usrAuth.ftl")
                     .header("Вход")
                     .build());
             return confirm;
