@@ -17,4 +17,10 @@ public class UserModify {
         private String newPassword;
     }
 
+    @Setter
+    @Getter
+    public static class BecomeOwner {
+
+    }
+
 }

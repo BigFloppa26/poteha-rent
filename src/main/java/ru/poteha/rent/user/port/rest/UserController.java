@@ -79,6 +79,17 @@ public class UserController {
         userService.deleteUser(id, false);
     }
 
+    @ApiOperation(
+            path = "/{id}/owner",
+            method = RequestMethod.PUT,
+            description = "Стать владельцем",
+            tags = "Пользователи",
+            authorize = "!hasAuthority('OWNER') and (#id == principal)"
+    )
+    void becomeOwner(@PathVariable UUID id, @RequestBody @Valid BecomeOwner request) {
+        userService.becomeOwner(id, request);
+    }
+
     //
     //
     //

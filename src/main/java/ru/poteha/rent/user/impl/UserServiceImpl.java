@@ -64,9 +64,18 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
+    @Transactional
     public void changePassword(UUID userId, ChangePassword model) {
         var user = userRepository.findById(userId).orElseThrow(UserException.NotFound::new);
         user.setPassword(model.getNewPassword());
+        userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void becomeOwner(UUID userId, BecomeOwner model) {
+        var user = userRepository.findById(userId).orElseThrow(UserException.NotFound::new);
+        userMapper.update(user, model);
         userRepository.save(user);
     }
 

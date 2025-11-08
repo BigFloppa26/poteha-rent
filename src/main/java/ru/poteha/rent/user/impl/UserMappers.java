@@ -6,10 +6,8 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.user.UserMapper;
 import ru.poteha.rent.user.impl.jpa.User;
-import ru.poteha.rent.user.model.Role;
-import ru.poteha.rent.user.model.UserCreate;
-import ru.poteha.rent.user.model.UserDetail;
-import ru.poteha.rent.user.model.UserShort;
+import ru.poteha.rent.user.model.*;
+import ru.poteha.rent.user.model.UserModify.*;
 
 import java.util.List;
 import java.util.function.Function;
@@ -26,6 +24,10 @@ class UserMappers implements UserMapper {
         user.setUsername(userCreate.getEmail());
         user.setEnabled(true);
         return user;
+    }
+
+    void update(User user, BecomeOwner model) {
+        user.setAuthorities(List.of(Role.RENTER, Role.OWNER));
     }
 
     void update(User user, OAuth2User oAuth2User, boolean enabled) {

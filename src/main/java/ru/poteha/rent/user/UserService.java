@@ -17,6 +17,8 @@ public interface UserService {
 
     void changePassword(UUID userId, ChangePassword model);
 
+    void becomeOwner(UUID userId, BecomeOwner model);
+
     void addFailedPasswordAttempt(String username);
 
     void deleteUser(UUID userId, boolean isAuth);
