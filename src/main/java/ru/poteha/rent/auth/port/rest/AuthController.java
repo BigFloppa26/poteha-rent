@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.AuthService;
@@ -46,8 +48,14 @@ public class AuthController {
             description = "Перевыпуск access-token",
             tags = "Авторизация"
     )
-    AuthToken refresh(@AuthenticationDetails Supplier<Auth> auth, @RequestBody @Valid AuthRefresh request) {
-        return authService.updateAccessToken(auth.get(), request);
+    ResponseEntity<AuthToken> refresh(@AuthenticationDetails Supplier<Auth> auth,
+                                      @RequestBody @Valid AuthRefresh rq,
+                                      @CookieValue String refreshToken) {
+        var token = authService.updateAccessToken(auth.get(), refreshToken != null ? rq.withRefreshToken(refreshToken) : rq);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, "refreshToken=" + token.getRefreshToken() + "; HttpOnly")
+                .body(token);
     }
 
     @ApiOperation(
@@ -57,8 +65,12 @@ public class AuthController {
             tags = "Авторизация",
             authorize = "permitAll()"
     )
-    AuthToken token(@ParameterObject @Valid ConfirmCypher confirm) {
+    ResponseEntity<AuthToken> token(@ParameterObject @Valid ConfirmCypher confirm) {
         var authId = confirmService.getPayload(confirm, AuthCreate.class);
-        return authService.createAccessToken(authId);
+        var token = authService.createAccessToken(authId);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, "refreshToken=" + token.getRefreshToken() + "; HttpOnly")
+                .body(token);
     }
 }

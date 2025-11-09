@@ -2,13 +2,16 @@ package ru.poteha.rent.auth.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.With;
 
-@Setter
 @Getter
+@AllArgsConstructor
 public class AuthRefresh {
     @NotBlank
     @Schema(description = "Рефреш токен")
-    private String refreshToken;
+    @With
+    private final String refreshToken;
 }
