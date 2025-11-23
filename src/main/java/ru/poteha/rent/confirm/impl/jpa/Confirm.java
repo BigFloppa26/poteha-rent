@@ -1,6 +1,5 @@
 package ru.poteha.rent.confirm.impl.jpa;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,6 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 import ru.poteha.rent.notification.impl.jpa.Notification;
+import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -33,8 +33,7 @@ public class Confirm {
     private long expiresIn;
     private boolean confirmed;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    private JsonNode payload;
+    private String payload;
 
     @ManyToOne
     private Notification notification;

@@ -1,11 +1,11 @@
 package ru.poteha.rent.support.request;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import ru.poteha.rent.support.request.impl.jpa.SupportRequest;
 import ru.poteha.rent.support.request.model.SupportRequestCreate;
 import ru.poteha.rent.support.request.model.SupportRequestStatus;
 import ru.poteha.rent.user.UserTestDataFactory;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
 

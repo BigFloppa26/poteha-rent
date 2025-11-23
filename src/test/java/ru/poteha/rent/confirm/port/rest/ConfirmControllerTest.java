@@ -1,13 +1,12 @@
 package ru.poteha.rent.confirm.port.rest;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
@@ -24,6 +23,7 @@ import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
 import java.util.UUID;

@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.HmacUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jackson.JsonComponent;
+import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 import ru.poteha.rent.context.rest.property.MinioProperties;
@@ -25,7 +25,7 @@ import static org.apache.commons.codec.digest.HmacAlgorithms.HMAC_SHA_256;
 import static ru.poteha.rent.context.rest.property.MinioProperties.*;
 
 @Slf4j
-@JsonComponent
+@Component
 @NoArgsConstructor
 public class MinioPreSignedConverter extends StdConverter<URI, URI> {
 

@@ -1,6 +1,5 @@
 package ru.poteha.rent.auth.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSSigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
@@ -33,6 +32,7 @@ import ru.poteha.rent.notification.model.NotificationCreate;
 import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.text.ParseException;

@@ -1,7 +1,5 @@
 package ru.poteha.rent.confirm.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +14,7 @@ import ru.poteha.rent.confirm.model.*;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.notification.model.NotificationCreate;
+import tools.jackson.databind.ObjectMapper;
 
 
 import java.time.*;
@@ -44,7 +43,7 @@ public class ConfirmServiceImpl implements ConfirmService {
     public <T> T getPayload(UUID id, String md5Code, Class<T> cls) {
         var confirm = confirmRepository.findById(id).orElseThrow(ConfirmException.NotConfirm::new);
         verifyForPayload(confirm, md5Code);
-        var payload = objectMapper.convertValue(confirm.getPayload(), cls);
+        var payload = objectMapper.readValue(confirm.getPayload(), cls);
         confirmRepository.delete(confirm);
         return payload;
     }
@@ -96,7 +95,7 @@ public class ConfirmServiceImpl implements ConfirmService {
 
     ConfirmShort generateAndSend(boolean feature, ConfirmCreate model) {
         var confirm = confirmMapper.fromCreate(model, !feature);
-        confirm.setPayload(objectMapper.convertValue(model.getPayload(), JsonNode.class));
+        confirm.setPayload(objectMapper.writeValueAsString(model.getPayload()));
         confirm.setAttempts(attempts);
         confirm.setCode(createCode());
         confirm.setExpiresIn((System.currentTimeMillis() + expires.toMillis()) / 1000);
