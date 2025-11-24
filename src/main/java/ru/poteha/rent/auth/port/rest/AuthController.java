@@ -70,9 +70,9 @@ public class AuthController {
             authorize = "permitAll()"
     )
     ResponseEntity<@NonNull AuthToken> refresh(@RequestHeader(name = "User-Agent") String userAgent,
-                                               @CookieValue(name = "Authorization") String refreshToken,
-                                               @RequestHeader(name = "Authorization") String accessToken) {
-        var token = authService.updateAccessToken(refreshToken, accessToken, userAgent);
+                                               @CookieValue(name = "Authorization", required = false) String refresh,
+                                               @RequestHeader(name = "Authorization", required = false) String access) {
+        var token = authService.updateAccessToken(refresh, access, userAgent);
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, "Authorization=" + token.getRefreshToken() + "; HttpOnly")
                 .body(token);
