@@ -24,7 +24,7 @@ public class BoatFavoriteController {
             path = "/{boatId}/favorite",
             method = RequestMethod.PUT,
             description = "Добавление в избранные",
-            tags = "Лодка"
+            tags = "Лодки"
     )
     void addFavorite(@PathVariable UUID boatId, @AuthenticationPrincipal UUID userId) {
         boatFavoriteService.addBoatFavorite(boatId, userId);
@@ -35,7 +35,7 @@ public class BoatFavoriteController {
             path = "/{boatId}/favorite",
             method = RequestMethod.DELETE,
             description = "Добавление в избранные",
-            tags = "Лодка"
+            tags = "Лодки"
     )
     void removeFavorite(@PathVariable UUID boatId, @AuthenticationPrincipal UUID userId) {
         boatFavoriteService.removeBoatFavorite(boatId, userId);
