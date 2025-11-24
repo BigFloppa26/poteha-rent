@@ -60,13 +60,15 @@ public class AuthServiceImpl implements AuthService {
     protected Duration expires;
 
     @Override
-    public void revokeAll(UUID id) {
-        authRepository.removeByIdNot(id);
+    public void revokeAll(UUID id, UUID userId) {
+        if (authRepository.removeByNotId(id, userId) == 0)
+            throw new AuthException.NotFound();
     }
 
     @Override
-    public void revokeById(UUID id) {
-        authRepository.deleteById(id);
+    public void revokeById(UUID id, UUID userId) {
+        if (authRepository.removeById(id, userId) == 0)
+            throw new AuthException.NotFound();
     }
 
     @Override

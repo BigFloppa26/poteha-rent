@@ -18,9 +18,9 @@ import java.util.UUID;
 
 public interface AuthService {
 
-    void revokeAll(UUID id);
+    void revokeAll(UUID id, UUID userId);
 
-    void revokeById(UUID id);
+    void revokeById(UUID id, UUID userId);
 
     Page<AuthShort> searchBy(UUID userId, Pageable page);
 

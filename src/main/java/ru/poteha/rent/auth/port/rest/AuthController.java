@@ -48,7 +48,8 @@ public class AuthController {
             tags = "Авторизация"
     )
     void revoke(@AuthenticationDetails Supplier<Auth> auth) {
-        authService.revokeAll(auth.get().getId());
+        var authGet = auth.get();
+        authService.revokeAll(authGet.getId(), authGet.getUser().getId());
     }
 
     @ApiOperation(
@@ -57,8 +58,8 @@ public class AuthController {
             description = "Разлогин",
             tags = "Авторизация"
     )
-    void revokeById(@PathVariable UUID id, @AuthenticationDetails Supplier<Auth> auth) {
-        authService.revokeById(id);
+    void revokeById(@PathVariable UUID id, @AuthenticationPrincipal UUID userId) {
+        authService.revokeById(id, userId);
     }
 
     @ApiOperation(

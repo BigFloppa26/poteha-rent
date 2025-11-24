@@ -16,14 +16,15 @@ public interface AuthRepository extends JpaRepository<@NonNull Auth, @NonNull UU
     Optional<Auth> findByJtiAndUserId(String jti, UUID userId);
 
     @Query("select a from Auth a join fetch a.user u where u.id = :userId")
-    Page<Auth> findByUserId(UUID userId, Pageable page);
-
-    @Query("select a from Auth a join fetch a.user u where u.id = :userId")
-    Optional<Auth> findByUserId(UUID userId);
+    Page<@NonNull Auth> findByUserId(UUID userId, Pageable page);
 
     @Modifying
-    @Query("delete from Auth a where not a.id = :id")
-    void removeByIdNot(UUID id);
+    @Query("delete from Auth a where not a.id = :id and a.user.id = :uId")
+    int removeByNotId(UUID id, UUID uId);
+
+    @Modifying
+    @Query("delete from Auth a where a.id = :id and a.user.id = :uId")
+    int removeById(UUID id, UUID uId);
 
     @Modifying
     @Query("delete from Auth a where a.jti = :jti")
