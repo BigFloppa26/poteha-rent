@@ -12,14 +12,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.AuthService;
+import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.auth.model.AuthCreate;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCypher;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Slf4j
 @RestController
@@ -37,6 +40,25 @@ public class AuthController {
     )
     PagedModel<@NonNull AuthShort> search(@AuthenticationPrincipal UUID userId, @ParameterObject Pageable page) {
         return new PagedModel<>(authService.searchBy(userId, page));
+    }
+
+    @ApiOperation(
+            method = RequestMethod.DELETE,
+            description = "Разлогин",
+            tags = "Авторизация"
+    )
+    void revoke(@AuthenticationDetails Supplier<Auth> auth) {
+        authService.revokeAll(auth.get().getId());
+    }
+
+    @ApiOperation(
+            path = "/{id}",
+            method = RequestMethod.DELETE,
+            description = "Разлогин",
+            tags = "Авторизация"
+    )
+    void revokeById(@PathVariable UUID id, @AuthenticationDetails Supplier<Auth> auth) {
+        authService.revokeById(id);
     }
 
     @ApiOperation(

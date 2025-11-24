@@ -60,6 +60,16 @@ public class AuthServiceImpl implements AuthService {
     protected Duration expires;
 
     @Override
+    public void revokeAll(UUID id) {
+        authRepository.removeByIdNot(id);
+    }
+
+    @Override
+    public void revokeById(UUID id) {
+        authRepository.deleteById(id);
+    }
+
+    @Override
     public Page<@NonNull AuthShort> searchBy(UUID userId, Pageable page) {
         return authRepository.findByUserId(userId, page).map(authMapper::toShort);
     }
@@ -74,7 +84,6 @@ public class AuthServiceImpl implements AuthService {
         authRepository.save(auth);
         return createToken(auth);
     }
-
 
     @Override
     public AuthToken createAccessToken(AuthCreate model) {

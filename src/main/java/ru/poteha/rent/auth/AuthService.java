@@ -18,6 +18,10 @@ import java.util.UUID;
 
 public interface AuthService {
 
+    void revokeAll(UUID id);
+
+    void revokeById(UUID id);
+
     Page<AuthShort> searchBy(UUID userId, Pageable page);
 
     AuthToken updateAccessToken(String refresh, String access, String userAgent);
