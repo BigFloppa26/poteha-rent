@@ -16,4 +16,8 @@ public class AuthException extends ErrorResponseException {
     public static class Enabled extends AuthException {
         public Enabled() { super(HttpStatus.BAD_REQUEST);}
     }
+
+    public static class Failed extends AuthException {
+        public Failed() { super(HttpStatus.UNAUTHORIZED);}
+    }
 }

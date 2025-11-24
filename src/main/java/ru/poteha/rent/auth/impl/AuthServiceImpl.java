@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,19 +60,21 @@ public class AuthServiceImpl implements AuthService {
     protected Duration expires;
 
     @Override
-    public Page<AuthShort> searchBy(UUID userId, Pageable page) {
+    public Page<@NonNull AuthShort> searchBy(UUID userId, Pageable page) {
         return authRepository.findByUserId(userId, page).map(authMapper::toShort);
     }
 
     @Override
-    public AuthToken updateAccessToken(Auth auth, AuthRefresh request) {
-        if (!auth.getId().toString().equals(request.getRefreshToken()))
+    public AuthToken updateAccessToken(String refresh, String access, String userAgent) {
+        var auth = authRepository.findById(UUID.fromString(refresh)).orElseThrow(AuthException.Failed::new);
+        if (!auth.getUserAgent().equals(userAgent))
             throw new BadCredentialsException("Ошибка проверки прав");
         if (!auth.getUser().isEnabled())
             throw new DisabledException("Пользователь деактивирован");
         authRepository.save(auth);
         return createToken(auth);
     }
+
 
     @Override
     public AuthToken createAccessToken(AuthCreate model) {

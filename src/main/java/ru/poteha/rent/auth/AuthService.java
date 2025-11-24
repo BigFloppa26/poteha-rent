@@ -9,9 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
-import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.auth.model.AuthCreate;
-import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 
@@ -22,7 +20,7 @@ public interface AuthService {
 
     Page<AuthShort> searchBy(UUID userId, Pageable page);
 
-    AuthToken updateAccessToken(Auth auth, AuthRefresh request);
+    AuthToken updateAccessToken(String refresh, String access, String userAgent);
 
     AuthToken createAccessToken(AuthCreate model);
 

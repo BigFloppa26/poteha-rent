@@ -3,6 +3,7 @@ package ru.poteha.rent.auth.port.rest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
@@ -11,18 +12,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.AuthService;
-import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.auth.model.AuthCreate;
-import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCypher;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
-import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
 
 import java.util.UUID;
-import java.util.function.Supplier;
 
 @Slf4j
 @RestController
@@ -38,23 +35,23 @@ public class AuthController {
             description = "Список",
             tags = "Авторизация"
     )
-    PagedModel<AuthShort> search(@AuthenticationPrincipal UUID userId, @ParameterObject Pageable page) {
+    PagedModel<@NonNull AuthShort> search(@AuthenticationPrincipal UUID userId, @ParameterObject Pageable page) {
         return new PagedModel<>(authService.searchBy(userId, page));
     }
 
     @ApiOperation(
             path = "/refresh",
-            method = RequestMethod.POST,
+            method = RequestMethod.GET,
             description = "Перевыпуск access-token",
-            tags = "Авторизация"
+            tags = "Авторизация",
+            authorize = "permitAll()"
     )
-    ResponseEntity<AuthToken> refresh(@AuthenticationDetails Supplier<Auth> auth,
-                                      @RequestBody @Valid AuthRefresh rq,
-                                      @CookieValue String refreshToken) {
-        var token = authService.updateAccessToken(auth.get(), refreshToken != null ? rq.withRefreshToken(refreshToken) : rq);
-
+    ResponseEntity<@NonNull AuthToken> refresh(@RequestHeader(name = "User-Agent") String userAgent,
+                                               @CookieValue(name = "Authorization") String refreshToken,
+                                               @RequestHeader(name = "Authorization") String accessToken) {
+        var token = authService.updateAccessToken(refreshToken, accessToken, userAgent);
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, "refreshToken=" + token.getRefreshToken() + "; HttpOnly")
+                .header(HttpHeaders.SET_COOKIE, "Authorization=" + token.getRefreshToken() + "; HttpOnly")
                 .body(token);
     }
 
@@ -65,12 +62,12 @@ public class AuthController {
             tags = "Авторизация",
             authorize = "permitAll()"
     )
-    ResponseEntity<AuthToken> token(@ParameterObject @Valid ConfirmCypher confirm) {
+    ResponseEntity<@NonNull AuthToken> token(@ParameterObject @Valid ConfirmCypher confirm) {
         var authId = confirmService.getPayload(confirm, AuthCreate.class);
         var token = authService.createAccessToken(authId);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, "refreshToken=" + token.getRefreshToken() + "; HttpOnly")
+                .header(HttpHeaders.SET_COOKIE, "Authorization=" + token.getRefreshToken() + "; HttpOnly")
                 .body(token);
     }
 }
