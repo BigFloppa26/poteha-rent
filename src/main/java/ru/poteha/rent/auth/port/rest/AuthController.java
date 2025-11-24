@@ -63,7 +63,7 @@ public class AuthController {
 
     @ApiOperation(
             path = "/refresh",
-            method = RequestMethod.GET,
+            method = RequestMethod.PUT,
             description = "Перевыпуск access-token",
             tags = "Авторизация",
             authorize = "permitAll()"
