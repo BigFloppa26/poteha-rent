@@ -55,9 +55,6 @@ public class NotificationControllerTest {
     UserService userService;
 
     @MockitoBean
-    UserDetailsService userDetailsService;
-
-    @MockitoBean
     UserRepository userRepository;
 
     @MockitoBean

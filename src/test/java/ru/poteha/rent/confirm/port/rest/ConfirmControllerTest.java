@@ -69,9 +69,6 @@ public class ConfirmControllerTest {
     UserService userService;
 
     @MockitoBean
-    UserDetailsService userDetailsService;
-
-    @MockitoBean
     UserRepository userRepository;
 
     @MockitoBean

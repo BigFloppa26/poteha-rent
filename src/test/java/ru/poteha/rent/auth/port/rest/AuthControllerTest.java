@@ -43,9 +43,6 @@ import static ru.poteha.rent.auth.AuthTestDataFactory.authAdmin;
 class AuthControllerTest {
 
     @MockitoBean
-    UserDetailsService userDetailsService;
-
-    @MockitoBean
     AuthRepository authRepository;
 
     @MockitoBean
@@ -74,7 +71,7 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        Mockito.when(userDetailsService.loadUserByUsername("admin")).thenReturn(authAdmin().getUser());
+        Mockito.when(userService.loadByUsername("admin")).thenReturn(authAdmin().getUser());
         Mockito.when(authRepository.save(Mockito.any(Auth.class))).thenReturn(authAdmin());
     }
 
