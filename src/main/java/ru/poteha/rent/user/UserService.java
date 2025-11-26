@@ -2,6 +2,7 @@ package ru.poteha.rent.user;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.*;
@@ -28,7 +29,9 @@ public interface UserService {
     void create(UserCreate model);
 
     //
-    // Метод исключение, используется в контексте аутентификации
+    // Методы исключения, используется в контексте аутентификации
     //
     User importOAuth2(OAuth2User oAuth2User);
+
+    UserDetails loadByUsername(String name);
 }

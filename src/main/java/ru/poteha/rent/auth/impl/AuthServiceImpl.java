@@ -20,6 +20,8 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -131,6 +133,11 @@ public class AuthServiceImpl implements AuthService {
             var jti = (String) createAuthentication(accessToken).getCredentials();
             authRepository.removeByJti(jti);
         });
+    }
+
+    @Override
+    public @NonNull UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
+        return userService.loadByUsername(username);
     }
 
     void authenticateUsernamePasswordToken(HttpServletRequest rq, HttpServletResponse rp,

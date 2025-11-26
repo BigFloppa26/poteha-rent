@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import ru.poteha.rent.auth.model.AuthCreate;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
@@ -16,7 +17,7 @@ import ru.poteha.rent.auth.model.AuthToken;
 import java.io.IOException;
 import java.util.UUID;
 
-public interface AuthService {
+public interface AuthService extends UserDetailsService {
 
     void revokeAll(UUID id, UUID userId);
 

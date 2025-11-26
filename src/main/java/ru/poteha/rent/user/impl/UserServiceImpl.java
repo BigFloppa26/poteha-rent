@@ -6,7 +6,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
@@ -24,7 +23,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService, UserDetailsService {
+public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMappers userMapper;
 
@@ -64,6 +63,11 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
+    public UserDetails loadByUsername(String name) {
+        return userRepository.findByUsername(name).orElseThrow(() -> new UsernameNotFoundException(name));
+    }
+
+    @Override
     @Transactional
     public void changePassword(UUID userId, ChangePassword model) {
         var user = userRepository.findById(userId).orElseThrow(UserException.NotFound::new);
@@ -93,10 +97,5 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userRepository.findById(userId).ifPresentOrElse(userRepository::delete, () -> {
             throw new UserException.NotFound();
         });
-    }
-
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
     }
 }
