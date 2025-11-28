@@ -62,6 +62,10 @@ spring:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
     ssl.enabled: true
+  liquibase:
+    analytics-enabled: false
+  freemarker:
+    cache: true
 
 server:
   port: 8080

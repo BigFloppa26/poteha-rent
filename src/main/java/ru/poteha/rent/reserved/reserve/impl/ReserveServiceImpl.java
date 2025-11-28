@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.boats.boat.BoatRepository;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
@@ -54,7 +55,7 @@ public class ReserveServiceImpl implements ReserveService {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public ReserveDetail createReserve(ReserveCreate create, UUID userId) {
         var boatMap = reserveMapper.mapCreateBoat(create.getBoats());
         var optionMap = reserveMapper.mapCreateOptions(boatMap.values());
@@ -75,7 +76,7 @@ public class ReserveServiceImpl implements ReserveService {
             }
         }
 
-        return reserveMapper.toDetail(reserveRepository.saveAndFlush(reserve));
+        return reserveMapper.toDetail(reserveRepository.save(reserve));
     }
 
     void verifyBase(Reserve reserve, BoatOption option) {
