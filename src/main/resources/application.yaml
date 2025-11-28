@@ -10,6 +10,7 @@ spring:
     properties:
       hibernate.jdbc.batch_size: 30
       hibernate.order_updates: true
+      hibernate.order_inserts: true
 
   datasource:
     url: ${POSTGRES_URL}
