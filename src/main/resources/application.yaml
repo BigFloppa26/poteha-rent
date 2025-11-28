@@ -7,6 +7,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate.jdbc.batch_size: 30
+      hibernate.order_updates: true
 
   datasource:
     url: ${POSTGRES_URL}
