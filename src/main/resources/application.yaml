@@ -67,6 +67,9 @@ server:
   port: 8080
   url: ${BASE_URL:http://localhost:${server.port}}
 
+cors:
+  allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:${server.port}}
+
 springdoc:
   swagger-ui:
     path: /docs/swagger-ui

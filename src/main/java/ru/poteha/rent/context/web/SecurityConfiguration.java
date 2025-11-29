@@ -90,11 +90,11 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    UrlBasedCorsConfigurationSource corsConfiguration() {
+    UrlBasedCorsConfigurationSource corsConfiguration(@Value("${cors.allowed-origin}") String origin) {
         var cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:3000", origin));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
         cors.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
-        cors.setAllowedOrigins(List.of("http://localhost:3000"));
         cors.setAllowedHeaders(List.of("*"));
         cors.setAllowCredentials(true);
 
