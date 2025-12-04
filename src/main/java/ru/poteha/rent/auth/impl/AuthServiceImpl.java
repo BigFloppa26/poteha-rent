@@ -46,7 +46,6 @@ import java.util.function.Consumer;
 
 @Slf4j
 @Service
-@Transactional
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
@@ -79,6 +78,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public AuthToken updateAccessToken(String refresh, String access, String userAgent) {
         var auth = authRepository.findById(UUID.fromString(refresh)).orElseThrow(AuthException.Failed::new);
         if (!auth.getUserAgent().equals(userAgent))
@@ -159,7 +159,7 @@ public class AuthServiceImpl implements AuthService {
 
     void authenticate(HttpServletRequest rq, HttpServletResponse rp, AuthCreate authModel, User authUser) {
         handle(rp, confirmService.generateAndSend(authUser.isConfirmAuth(), () -> {
-            var confirm = new ConfirmCreate(rq.getHeader(HttpHeaders.ORIGIN) + "/auth/token", authModel);
+            var confirm = new ConfirmCreate(getOriginOrEmpty(rq) + "/auth/token", authModel);
             confirm.setNotification(NotificationCreate.builder()
                     .recipient(authUser.getUsername())
                     .template("authenticateUsr.ftl")
@@ -215,5 +215,9 @@ public class AuthServiceImpl implements AuthService {
         var header = rq.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith("Bearer "))
             consumer.accept(header.substring(7));
+    }
+
+    String getOriginOrEmpty(HttpServletRequest rq) {
+        return rq.getHeader(HttpHeaders.ORIGIN) != null ? rq.getHeader(HttpHeaders.ORIGIN) : "";
     }
 }

@@ -2,15 +2,13 @@ package ru.poteha.rent.auth.port.rest;
 
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -18,15 +16,19 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmRepository;
-import ru.poteha.rent.confirm.ConfirmTestDataFactory;
-import ru.poteha.rent.context.rest.property.MinioProperties;
+import ru.poteha.rent.confirm.impl.jpa.Confirm;
+import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
-import ru.poteha.rent.notification.NotificationRepository;
+import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.user.UserService;
+import ru.poteha.rent.user.impl.jpa.User;
+import ru.poteha.rent.user.model.Role;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import static ru.poteha.rent.auth.AuthTestDataFactory.authAdmin;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @WebMvcTest(
@@ -35,95 +37,140 @@ import static ru.poteha.rent.auth.AuthTestDataFactory.authAdmin;
         },
         includeFilters = {
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.auth.*"),
-                @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.context.web.*"),
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.confirm.*"),
-                @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.notification.*")
+                @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.context.web.*")
+        },
+        excludeFilters = {
+                @ComponentScan.Filter(type = FilterType.REGEX, pattern = "ru.poteha.rent.context.web.stdconverter.*")
         }
 )
-class AuthControllerTest {
+public class AuthControllerTest {
 
     @MockitoBean
-    AuthRepository authRepository;
+    protected NotificationService notificationService;
 
     @MockitoBean
-    NotificationRepository notificationRepository;
+    protected ConfirmRepository confirmRepository;
 
     @MockitoBean
-    MinioProperties minioProperties;
+    protected AuthRepository authRepository;
 
     @MockitoBean
-    ConfirmRepository confirmRepository;
+    protected EntityManager entityManager;
 
     @MockitoBean
-    FeatureToggle featureToggle;
+    protected FeatureToggle featureToggle;
 
     @MockitoBean
-    JavaMailSender javaMailSender;
+    protected UserService userService;
 
-    @MockitoBean
-    EntityManager entityManager;
-
-    @MockitoBean
-    UserService userService;
+    //
+    //
+    //
 
     @Autowired
-    MockMvc mockMvc;
+    protected JsonMapper jsonMapper;
 
-    @BeforeEach
-    void setUp() {
-        Mockito.when(userService.loadByUsername("admin")).thenReturn(authAdmin().getUser());
-        Mockito.when(authRepository.save(Mockito.any(Auth.class))).thenReturn(authAdmin());
-    }
+    @Autowired
+    protected MockMvc mockMvc;
 
     @Test
-    void successfulLoginForm() throws Exception {
-        mockMvc.perform(
-                MockMvcRequestBuilders.post("/login")
-                        .formField("username", "admin")
-                        .formField("password", "admin")
-        ).andExpectAll(
-                MockMvcResultMatchers.status().is2xxSuccessful()
-        );
-    }
+    @DisplayName("Форма входа. Неверный пароль")
+    void incorrectPassword() throws Exception {
+        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString())).willAnswer(i -> {
+            var user = new User();
+            user.setUsername(i.getArgument(0, String.class));
+            user.setAuthorities(List.of(Role.RENTER));
+            user.setPassword("{noop}password!2");
+            user.setId(UUID.randomUUID());
+            user.setEnabled(false);
+            return user;
+        });
 
-    @Test
-    void unsuccessfulLoginForm() throws Exception {
         mockMvc.perform(
                 MockMvcRequestBuilders.post("/login")
-                        .formField("username", "admin")
-                        .formField("password", "incorrect")
+                        .formField("username", "renter@poteha.ru")
+                        .formField("password", "password")
         ).andExpectAll(
                 MockMvcResultMatchers.status().is4xxClientError(),
-                MockMvcResultMatchers.jsonPath("$.title").value("Unauthorized")
+                MockMvcResultMatchers.jsonPath("$.detail").value("User is disabled")
         );
     }
 
-//    @Test
-    void successfulToken() throws Exception {
-        var uuid = UUID.randomUUID();
-        Mockito.when(confirmRepository.findById(uuid)).thenReturn(Optional.of(ConfirmTestDataFactory.confirm(true)));
-        Mockito.when(authRepository.findById(UUID.fromString("31ea7d0d-4c87-4b71-885d-78d9412e8ec4")))
-                .thenReturn(Optional.of(authAdmin(uuid)));
+    @Test
+    @DisplayName("Форма входа. Пользователь отключен")
+    void disabledUser() throws Exception {
+        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString())).willAnswer(i -> {
+            var user = new User();
+            user.setUsername(i.getArgument(0, String.class));
+            user.setAuthorities(List.of(Role.RENTER));
+            user.setPassword("{noop}password!2");
+            user.setId(UUID.randomUUID());
+            user.setEnabled(false);
+            return user;
+        });
+
         mockMvc.perform(
-                MockMvcRequestBuilders.get("/auth/token")
-                        .param("confirmId", uuid.toString())
+                MockMvcRequestBuilders.post("/login")
+                        .formField("username", "renter@poteha.ru")
+                        .formField("password", "password!2")
+        ).andExpectAll(
+                MockMvcResultMatchers.status().is4xxClientError(),
+                MockMvcResultMatchers.jsonPath("$.detail").value("User is disabled")
+        );
+    }
+
+    @Test
+    @DisplayName("Форма входа. Выключена 2FA")
+    void loginFormFlow() throws Exception {
+        var userRef = new AtomicReference<>(new User());
+        BDDMockito.given(userService.loadByUsername(BDDMockito.any())).willAnswer(i -> userRef.getAndUpdate(user -> {
+            user.setUsername(i.getArgument(0, String.class));
+            user.setAuthorities(List.of(Role.RENTER));
+            user.setPassword("{noop}password!2");
+            user.setId(UUID.randomUUID());
+            user.setConfirmAuth(false);
+            user.setEnabled(true);
+            return user;
+        }));
+
+        var confirmRef = new AtomicReference<Confirm>();
+        BDDMockito.given(confirmRepository.saveAndFlush(BDDMockito.any())).willAnswer(invocation -> {
+            confirmRef.set(invocation.getArgument(0, Confirm.class));
+            return confirmRef.getAndUpdate(confirm -> {
+                confirm.setId(UUID.randomUUID());
+                return confirm;
+            });
+        });
+
+        var mvcResult = mockMvc.perform(
+                MockMvcRequestBuilders.post("/login")
+                        .formField("username", "renter@poteha.ru")
+                        .formField("password", "password!2")
         ).andExpectAll(
                 MockMvcResultMatchers.status().is2xxSuccessful(),
-                MockMvcResultMatchers.jsonPath("$.tokenType").value("Bearer")
-        );
-    }
+                MockMvcResultMatchers.jsonPath("$.id").exists()
+        ).andReturn();
 
-//    @Test
-    void unsuccessfulToken() throws Exception {
-        var uuid = UUID.randomUUID();
-        Mockito.when(confirmRepository.findById(uuid)).thenReturn(Optional.of(ConfirmTestDataFactory.confirm(true)));
-        Mockito.when(authRepository.findById(UUID.randomUUID())).thenReturn(Optional.of(authAdmin(uuid)));
+        var confirmShort = jsonMapper.readValue(mvcResult.getResponse().getContentAsString(), ConfirmShort.class);
+
+        //
+        //
+        //
+        BDDMockito.given(confirmRepository.findById(confirmRef.get().getId()))
+                .willReturn(Optional.of(confirmRef.get()));
+        BDDMockito.given(entityManager.find(BDDMockito.any(), BDDMockito.any(UUID.class)))
+                .willReturn(userRef.get());
+        BDDMockito.given(authRepository.save(BDDMockito.any())).willAnswer(invocation -> {
+            var auth = invocation.getArgument(0, Auth.class);
+            auth.setId(UUID.randomUUID());
+            return auth;
+        });
+
         mockMvc.perform(
-                MockMvcRequestBuilders.get("/auth/token")
-                        .param("confirmId", uuid.toString())
-        ).andExpectAll(
-                MockMvcResultMatchers.status().is4xxClientError(),
-                MockMvcResultMatchers.jsonPath("$.detail").value("Аутентификация не найдена")
+                MockMvcRequestBuilders.get(confirmShort.getUrl() + "?confirmId=" + confirmShort.getId())
+        ).andExpect(
+                MockMvcResultMatchers.status().is2xxSuccessful()
         );
     }
 }
