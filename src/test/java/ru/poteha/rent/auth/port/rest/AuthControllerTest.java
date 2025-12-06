@@ -122,7 +122,7 @@ public class AuthControllerTest {
 
     @Test
     @DisplayName("Форма входа. Выключена 2FA")
-    void loginFormFlow() throws Exception {
+    void login() throws Exception {
         var userRef = new AtomicReference<>(new User());
         BDDMockito.given(userService.loadByUsername(BDDMockito.any())).willAnswer(i -> userRef.getAndUpdate(user -> {
             user.setUsername(i.getArgument(0, String.class));
