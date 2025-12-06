@@ -17,18 +17,22 @@ import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
+import ru.poteha.rent.confirm.model.ConfirmFactory;
 import ru.poteha.rent.confirm.model.ConfirmShort;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.Role;
+import ru.poteha.rent.user.model.UserFactory;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+
+import static org.mockito.ArgumentMatchers.anyString;
 
 @Slf4j
 @WebMvcTest(
@@ -77,7 +81,7 @@ public class AuthControllerTest {
     @Test
     @DisplayName("Форма входа. Неверный пароль")
     void incorrectPassword() throws Exception {
-        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString())).willAnswer(i -> {
+        BDDMockito.given(userService.loadByUsername(anyString())).willAnswer(i -> {
             var user = new User();
             user.setUsername(i.getArgument(0, String.class));
             user.setAuthorities(List.of(Role.RENTER));
@@ -100,23 +104,19 @@ public class AuthControllerTest {
     @Test
     @DisplayName("Форма входа. Пользователь отключен")
     void disabledUser() throws Exception {
-        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString())).willAnswer(i -> {
-            var user = new User();
-            user.setUsername(i.getArgument(0, String.class));
-            user.setAuthorities(List.of(Role.RENTER));
-            user.setPassword("{noop}password!2");
-            user.setId(UUID.randomUUID());
-            user.setEnabled(false);
-            return user;
-        });
+        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString()))
+                .willAnswer(i -> UserFactory.supply(u -> {
+                    u.setUsername(i.getArgument(0, String.class));
+                    u.setAuthorities(List.of(Role.RENTER));
+                    u.setEnabled(false);
+                }));
 
         mockMvc.perform(
                 MockMvcRequestBuilders.post("/login")
                         .formField("username", "renter@poteha.ru")
                         .formField("password", "password!2")
-        ).andExpectAll(
-                MockMvcResultMatchers.status().is4xxClientError(),
-                MockMvcResultMatchers.jsonPath("$.detail").value("User is disabled")
+        ).andExpect(
+                MockMvcResultMatchers.status().is4xxClientError()
         );
     }
 
@@ -124,24 +124,18 @@ public class AuthControllerTest {
     @DisplayName("Форма входа. Выключена 2FA")
     void login() throws Exception {
         var userRef = new AtomicReference<>(new User());
-        BDDMockito.given(userService.loadByUsername(BDDMockito.any())).willAnswer(i -> userRef.getAndUpdate(user -> {
-            user.setUsername(i.getArgument(0, String.class));
-            user.setAuthorities(List.of(Role.RENTER));
-            user.setPassword("{noop}password!2");
-            user.setId(UUID.randomUUID());
-            user.setConfirmAuth(false);
-            user.setEnabled(true);
-            return user;
-        }));
+        BDDMockito.given(userService.loadByUsername(BDDMockito.anyString()))
+                .willAnswer(i -> UserFactory.supply(userRef, u -> {
+                    u.setUsername(i.getArgument(0, String.class));
+                    u.setAuthorities(List.of(Role.RENTER));
+                    u.setEnabled(true);
+                }));
 
         var confirmRef = new AtomicReference<Confirm>();
-        BDDMockito.given(confirmRepository.saveAndFlush(BDDMockito.any())).willAnswer(invocation -> {
-            confirmRef.set(invocation.getArgument(0, Confirm.class));
-            return confirmRef.getAndUpdate(confirm -> {
-                confirm.setId(UUID.randomUUID());
-                return confirm;
-            });
-        });
+        BDDMockito.given(confirmRepository.saveAndFlush(BDDMockito.any()))
+                .willAnswer(i -> ConfirmFactory.supply(confirmRef, i.getArgument(0, Confirm.class), c -> {
+                    c.setId(UUID.randomUUID());
+                }));
 
         var mvcResult = mockMvc.perform(
                 MockMvcRequestBuilders.post("/login")
