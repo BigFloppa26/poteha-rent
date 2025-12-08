@@ -1,7 +1,6 @@
 package ru.poteha.rent.boats.boat.model;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +22,7 @@ public class BoatCreate {
     private BigDecimal weekendPricePerDay;
     private BigDecimal weekdayPricePerHour;
     private BigDecimal weekdayPricePerDay;
-    @NotEmpty
+
     private List<BoatOptionCreate> options;
 
     @Setter

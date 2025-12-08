@@ -26,4 +26,10 @@ public class ReserveException extends ErrorResponseException {
             super(HttpStatus.BAD_REQUEST);
         }
     }
+
+    public static class IncorrectDateRange extends ReserveException {
+        public IncorrectDateRange() {
+            super(HttpStatus.BAD_REQUEST);
+        }
+    }
 }

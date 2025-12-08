@@ -1,16 +1,28 @@
 package ru.poteha.rent.reserved.reserve.model;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
 @Setter
 @Getter
+@RequiredArgsConstructor
 public class ReserveShort {
     private UUID id;
+    private UUID boatId;
+    private LocalTime startTime;
+    private LocalTime endTime;
 
-    private LocalDateTime startDate;
-    private LocalDateTime endDate;
+    @Getter
+    @Setter
+    @RequiredArgsConstructor
+    public static class ReserveByDateShort {
+        private LocalDate date;
+        private DayOfWeek dayOfWeek;
+        private List<ReserveShort> reserve;
+    }
 }

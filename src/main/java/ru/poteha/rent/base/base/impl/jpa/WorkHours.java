@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.SortedSet;
 
@@ -31,4 +32,16 @@ public class WorkHours {
     private SortedSet<LocalTime> saturday;
     @JdbcTypeCode(SqlTypes.ARRAY)
     private SortedSet<LocalTime> sunday;
+
+    public SortedSet<LocalTime> getByDay(DayOfWeek dayOfWeek) {
+        return switch (dayOfWeek) {
+            case MONDAY -> monday;
+            case TUESDAY -> tuesday;
+            case WEDNESDAY -> wednesday;
+            case THURSDAY -> thursday;
+            case FRIDAY -> friday;
+            case SATURDAY -> saturday;
+            case SUNDAY -> sunday;
+        };
+    }
 }

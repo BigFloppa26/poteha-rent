@@ -1,10 +1,14 @@
 package ru.poteha.rent.reserved.reserve.impl;
 
+import jakarta.persistence.criteria.JoinType;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor.SpecificationFluentQuery;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +22,14 @@ import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.reserve.model.*;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
-
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -34,15 +41,8 @@ public class ReserveServiceImpl implements ReserveService {
 
     @Override
     public Page<ReserveShort> searchBy(ReserveSearch search, Pageable page) {
-        return reserveRepository.findBy(Specification.allOf(
-                (rt, cq, cb) -> cb.and(
-                        cb.between(rt.get(Reserve_.START_RESERVE), search.getStartDate(), search.getEndDate()),
-                        cb.between(rt.get(Reserve_.END_RESERVE), search.getStartDate(), search.getEndDate())
-                ),
-                (rt, cq, cb) -> search.getRenterId() != null
-                        ? cb.equal(rt.get(Reserve_.RENTER).get(User_.ID), search.getRenterId())
-                        : null
-        ), query -> query.page(page).map(reserveMapper::toShort));
+        return findBySearch(search,
+                spec -> spec.page(page)).map(reserveMapper::toShort);
     }
 
     @Override
@@ -75,8 +75,26 @@ public class ReserveServiceImpl implements ReserveService {
                 verifyBase(reserve, option);
             }
         }
-
         return reserveMapper.toDetail(reserveRepository.save(reserve));
+    }
+
+    @Override
+    public List<ReserveByDateShort> searchMapBy(ReserveSearch search, Sort sort) {
+        long daysBetween = ChronoUnit.DAYS.between(search.getStartDate(), search.getEndDate());
+
+        if (daysBetween > 7) throw new ReserveException.IncorrectDateRange();
+
+        var dateReserves = findBySearch(search, query -> query.sortBy(sort).all()).stream()
+                .flatMap(it -> reserveMapper.datesUntil(it).map(date -> Map.entry(date, it)))
+                .collect(Collectors.groupingBy(Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
+
+        List<ReserveByDateShort> result = new LinkedList<>();
+
+        dateReserves.forEach((localDate, reserves) -> {
+            result.add(reserveMapper.toReserveByDateShort(localDate, reserves, reserves.getFirst().getBase().getWorkHours()));
+
+        });
+        return result;
     }
 
     void verifyBase(Reserve reserve, BoatOption option) {
@@ -91,4 +109,22 @@ public class ReserveServiceImpl implements ReserveService {
         reserveMapper.updateReserve(reserve, boat.getBase());
     }
 
+    private <T> T findBySearch(ReserveSearch search, Function<? super SpecificationFluentQuery<@NonNull Reserve>, T> query) {
+        Specification<Reserve> spec = Specification.allOf(
+                (rt, cq, cb) -> {
+
+                    rt.fetch("base", JoinType.INNER);
+
+                    return cb.and(
+                            cb.between(rt.get(Reserve_.START_RESERVE), search.getStartDate(), search.getEndDate()),
+                            cb.between(rt.get(Reserve_.END_RESERVE), search.getStartDate(), search.getEndDate())
+                    );
+                },
+                (rt, cq, cb) -> search.getRenterId() != null
+                        ? cb.equal(rt.get(Reserve_.RENTER).get(User_.ID), search.getRenterId())
+                        : null
+        );
+
+        return reserveRepository.findBy(spec, query);
+    }
 }

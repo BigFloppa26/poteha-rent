@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.base.base.impl.jpa.Base;
+import ru.poteha.rent.base.base.impl.jpa.WorkHours;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.reserve.ReserveMapper;
@@ -11,9 +12,12 @@ import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveCreate.*;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 import ru.poteha.rent.user.model.Role;
 
+import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Slf4j
 @Component
@@ -33,6 +37,8 @@ class ReserveMappers implements ReserveMapper {
     public ReserveShort toShort(Reserve reserve) {
         var target = new ReserveShort();
         target.setId(reserve.getId());
+        target.setStartTime(reserve.getStartReserve().toLocalTime());
+        target.setEndTime(reserve.getEndReserve().toLocalTime());
         return target;
     }
 
@@ -46,6 +52,24 @@ class ReserveMappers implements ReserveMapper {
         target.setStartReserve(reserve.getStartReserve());
         target.setEndReserve(reserve.getEndReserve());
         return target;
+    }
+
+    @Override
+    public ReserveByDateShort toReserveByDateShort(LocalDate date, List<Reserve> reserves, WorkHours workHours) {
+        var target = new ReserveByDateShort();
+        target.setDate(date);
+        target.setDayOfWeek(date.getDayOfWeek());
+
+        if (reserves != null && !reserves.isEmpty()) {
+            List<ReserveShort> reserveShorts = new ArrayList<>();
+            reserves.forEach(reserveShort -> reserveShorts.add(toShort(reserveShort)));
+            target.setReserve(reserveShorts);
+        }
+        return target;
+    }
+
+    Stream<LocalDate> datesUntil(Reserve reserve) {
+        return reserve.getStartReserve().toLocalDate().datesUntil(reserve.getEndReserve().toLocalDate());
     }
 
     Reserve fromCreate(ReserveCreate create) {

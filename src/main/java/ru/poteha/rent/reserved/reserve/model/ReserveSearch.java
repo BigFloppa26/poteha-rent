@@ -13,6 +13,7 @@ import java.util.UUID;
 public class ReserveSearch {
     private UUID renterId;
     private UUID ownerId;
+    private UUID baseId;
 
     private List<UUID> boatId;
 
