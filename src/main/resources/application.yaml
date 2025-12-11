@@ -70,12 +70,6 @@ server:
 cors:
   allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:${server.port}}
 
-springdoc:
-  swagger-ui:
-    path: /docs/swagger-ui
-  api-docs:
-    path: /docs/openapi.json
-
 management:
   endpoints:
     web.exposure.include: health
