@@ -59,7 +59,7 @@ public class ReserveController {
             description = "Карта бронирования",
             tags = "Аренда"
     )
-    List<ReserveByDateShort> searchMap(@ParameterObject @RequestBody ReserveSearch search,
+    List<ReserveByDateShort> searchMap(@ParameterObject ReserveSearch search,
                                        @AuthenticationRoles List<Role> roles,
                                        @AuthenticationPrincipal UUID userId,
                                        @ParameterObject Sort sort) {
