@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.base.base.impl.jpa.Base;
-import ru.poteha.rent.base.base.impl.jpa.WorkHours;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.reserve.ReserveMapper;
@@ -12,10 +11,11 @@ import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveCreate.*;
-import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort.*;
 import ru.poteha.rent.user.model.Role;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -37,8 +37,8 @@ class ReserveMappers implements ReserveMapper {
     public ReserveShort toShort(Reserve reserve) {
         var target = new ReserveShort();
         target.setId(reserve.getId());
-        target.setStartTime(reserve.getStartReserve().toLocalTime());
-        target.setEndTime(reserve.getEndReserve().toLocalTime());
+        target.setStart(reserve.getStartReserve());
+        target.setEnd(reserve.getEndReserve());
         return target;
     }
 
@@ -54,18 +54,35 @@ class ReserveMappers implements ReserveMapper {
         return target;
     }
 
-    @Override
-    public ReserveByDateShort toReserveByDateShort(LocalDate date, List<Reserve> reserves, WorkHours workHours) {
+    ReserveByDateShort toReserveByDateShort(LocalDate date, Set<Reserve> reserves) {
         var target = new ReserveByDateShort();
         target.setDate(date);
         target.setDayOfWeek(date.getDayOfWeek());
-
-        if (reserves != null && !reserves.isEmpty()) {
-            List<ReserveShort> reserveShorts = new ArrayList<>();
-            reserves.forEach(reserveShort -> reserveShorts.add(toShort(reserveShort)));
-            target.setReserve(reserveShorts);
-        }
+        target.setReserves(reserves
+                .stream()
+                .sorted(Comparator.comparing(Reserve::getStartReserve))
+                .map(reserve -> toReserveByTimeShort(date, reserve))
+                .toList());
         return target;
+    }
+
+    ReserveByTimeShort toReserveByTimeShort(LocalDate date, Reserve reserve) {
+        var target = new ReserveByTimeShort();
+        target.setId(reserve.getId());
+        if (reserve.getStartReserve().toLocalDate() == date)
+            target.setStartTime(reserve.getStartReserve().toLocalTime());
+        if (reserve.getStartReserve().toLocalDate().isBefore(date))
+            target.setStartTime(LocalTime.MIN);
+
+        if (reserve.getEndReserve().toLocalDate() == date)
+            target.setEndTime(reserve.getEndReserve().toLocalTime());
+        if (reserve.getEndReserve().toLocalDate().isAfter(date))
+            target.setEndTime(LocalTime.MAX);
+        return target;
+    }
+
+    Stream<LocalDate> datesUntil(ReserveSearch search) {
+        return search.getStartDate().toLocalDate().datesUntil(search.getEndDate().toLocalDate());
     }
 
     Stream<LocalDate> datesUntil(Reserve reserve) {

@@ -4,25 +4,32 @@ import lombok.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
 @Setter
 @Getter
-@RequiredArgsConstructor
 public class ReserveShort {
     private UUID id;
     private UUID boatId;
-    private LocalTime startTime;
-    private LocalTime endTime;
+    private LocalDateTime start;
+    private LocalDateTime end;
 
     @Getter
     @Setter
-    @RequiredArgsConstructor
     public static class ReserveByDateShort {
         private LocalDate date;
         private DayOfWeek dayOfWeek;
-        private List<ReserveShort> reserve;
+        private List<ReserveByTimeShort> reserves;
+    }
+
+    @Getter
+    @Setter
+    public static class ReserveByTimeShort {
+        private UUID id;
+        private LocalTime startTime;
+        private LocalTime endTime;
     }
 }
