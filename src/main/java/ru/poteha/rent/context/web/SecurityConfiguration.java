@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -16,7 +17,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -26,7 +26,8 @@ import ru.poteha.rent.auth.AuthService;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.util.List;
+
+import static org.springframework.security.crypto.factory.PasswordEncoderFactories.createDelegatingPasswordEncoder;
 
 @Slf4j
 @Configuration
@@ -85,26 +86,26 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    UrlBasedCorsConfigurationSource corsConfigurationSource(CorsConfiguration cors) {
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors.applyPermitDefaultValues());
+        return source;
+    }
+
+    @Bean
     AnnotationTemplateExpressionDefaults annotationTemplateExpression() {
         return new AnnotationTemplateExpressionDefaults();
     }
 
     @Bean
-    UrlBasedCorsConfigurationSource corsConfiguration(@Value("${cors.allowed-origin}") String origin) {
-        var cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of("http://localhost:3000", origin));
-        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
-        cors.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
-        cors.setAllowedHeaders(List.of("*"));
-        cors.setAllowCredentials(true);
-
-        var source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", cors);
-        return source;
+    @ConfigurationProperties("cors")
+    CorsConfiguration corsConfiguration() {
+        return new CorsConfiguration();
     }
+
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        return createDelegatingPasswordEncoder();
     }
 }
