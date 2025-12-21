@@ -1,10 +1,9 @@
 package ru.poteha.rent.reserved.reserve.port.rest;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -32,15 +31,29 @@ public class ReserveController {
 
     @ApiOperation(
             method = RequestMethod.GET,
-            description = "",
+            description = "Список",
             tags = "Аренда"
     )
-    PagedModel<ReserveShort> search(@ParameterObject ReserveSearch search,
-                                    @AuthenticationRoles List<Role> roles,
-                                    @AuthenticationPrincipal UUID userId,
-                                    @ParameterObject Pageable page) {
+    PagedModel<@NonNull ReserveShort> search(@ParameterObject ReserveSearch search,
+                                             @AuthenticationRoles List<Role> roles,
+                                             @AuthenticationPrincipal UUID userId,
+                                             @ParameterObject Pageable page) {
         reserveMapper.updateSearch(search, roles, userId);
         return new PagedModel<>(reserveService.searchBy(search, page));
+    }
+
+    @ApiOperation(
+            path = "/map",
+            method = RequestMethod.GET,
+            description = "Карта бронирования",
+            tags = "Аренда"
+    )
+    List<ReserveByDateShort> search(@ParameterObject ReserveSearch search,
+                                    @AuthenticationRoles List<Role> roles,
+                                    @AuthenticationPrincipal UUID userId,
+                                    @ParameterObject Sort sort) {
+        reserveMapper.updateSearch(search, roles, userId);
+        return reserveService.searchBy(search, sort);
     }
 
     @ApiOperation(
@@ -51,19 +64,5 @@ public class ReserveController {
     ReserveDetail createReserve(@RequestBody @Valid ReserveCreate reserve,
                                 @AuthenticationPrincipal UUID userId) {
         return reserveService.createReserve(reserve, userId);
-    }
-
-    @ApiOperation(
-            path = "/map",
-            method = RequestMethod.GET,
-            description = "Карта бронирования",
-            tags = "Аренда"
-    )
-    List<ReserveByDateShort> searchMap(@ParameterObject ReserveSearch search,
-                                       @AuthenticationRoles List<Role> roles,
-                                       @AuthenticationPrincipal UUID userId,
-                                       @ParameterObject Sort sort) {
-        reserveMapper.updateSearch(search, roles, userId);
-        return reserveService.searchMapBy(search, sort);
     }
 }

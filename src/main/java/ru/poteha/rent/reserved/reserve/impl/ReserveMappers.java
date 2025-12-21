@@ -54,15 +54,11 @@ class ReserveMappers implements ReserveMapper {
         return target;
     }
 
-    ReserveByDateShort toReserveByDateShort(LocalDate date, Set<Reserve> reserves) {
+    ReserveByDateShort toReserveByDateShort(LocalDate date, Set<ReserveByTimeShort> reserves) {
         var target = new ReserveByDateShort();
-        target.setDate(date);
         target.setDayOfWeek(date.getDayOfWeek());
-        target.setReserves(reserves
-                .stream()
-                .sorted(Comparator.comparing(Reserve::getStartReserve))
-                .map(reserve -> toReserveByTimeShort(date, reserve))
-                .toList());
+        target.setReserves(reserves);
+        target.setDate(date);
         return target;
     }
 
@@ -78,6 +74,12 @@ class ReserveMappers implements ReserveMapper {
             target.setEndTime(reserve.getEndReserve().toLocalTime());
         if (reserve.getEndReserve().toLocalDate().isAfter(date))
             target.setEndTime(LocalTime.MAX);
+        return target;
+    }
+
+    List<ReserveByDateShort> mapToList(Map<LocalDate, SortedSet<ReserveByTimeShort>> map) {
+        var target = new ArrayList<ReserveByDateShort>();
+        map.forEach((date, reserves) -> target.add(toReserveByDateShort(date, reserves)));
         return target;
     }
 

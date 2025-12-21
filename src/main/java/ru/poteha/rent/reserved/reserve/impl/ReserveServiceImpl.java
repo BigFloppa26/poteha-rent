@@ -9,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor.SpecificationFluentQuery;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +24,7 @@ import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
+import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByTimeShort;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.LocalDate;
@@ -33,8 +33,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.*;
 
 @Slf4j
 @Service
@@ -47,6 +45,21 @@ public class ReserveServiceImpl implements ReserveService {
     @Override
     public Page<@NonNull ReserveShort> searchBy(ReserveSearch search, Pageable page) {
         return findBySearch(search, spec -> spec.page(page)).map(reserveMapper::toShort);
+    }
+
+    @Override
+    public List<ReserveByDateShort> searchBy(ReserveSearch search, Sort sort) {
+        if (search.getStartDate().toLocalDate().until(search.getEndDate().toLocalDate(), ChronoUnit.DAYS) > 7)
+            throw new ReserveException.IncorrectDateRange();
+
+        var datesMap = datesMap(search, Comparator.comparing(ReserveByTimeShort::getStartTime));
+        findBySearch(search, q -> q.sortBy(sort).all()).forEach(it -> reserveMapper.datesUntil(it).forEach(date -> {
+            datesMap.computeIfPresent(date, (_, reserves) -> {
+                reserves.add(reserveMapper.toReserveByTimeShort(date, it));
+                return reserves;
+            });
+        }));
+        return reserveMapper.mapToList(datesMap);
     }
 
     @Override
@@ -82,22 +95,6 @@ public class ReserveServiceImpl implements ReserveService {
         return reserveMapper.toDetail(reserveRepository.save(reserve));
     }
 
-    @Override
-    public List<ReserveByDateShort> searchMapBy(ReserveSearch search, Sort sort) {
-        if (search.getStartDate().toLocalDate().until(search.getEndDate().toLocalDate(), ChronoUnit.DAYS) > 7)
-            throw new ReserveException.IncorrectDateRange();
-
-        var result = new ArrayList<ReserveByDateShort>();
-        findBySearch(search, query -> query.sortBy(sort).all())
-                .stream()
-                .flatMap(it -> reserveMapper.datesUntil(it).map(date -> Pair.of(date, it)))
-                .filter(pair -> search.getEndDate().toLocalDate().isAfter(pair.getFirst()))
-                .filter(pair -> search.getStartDate().toLocalDate().isBefore(pair.getFirst()))
-                .collect(groupingBy(Pair::getFirst, () -> map(search), mapping(Pair::getSecond, toSet())))
-                .forEach((date, reserves) -> result.add(reserveMapper.toReserveByDateShort(date, reserves)));
-        return result;
-    }
-
     void verifyBase(Reserve reserve, BoatOption option) {
         this.verifyBase(reserve, option.getBoat());
     }
@@ -131,7 +128,7 @@ public class ReserveServiceImpl implements ReserveService {
         ), query);
     }
 
-    Map<LocalDate, Set<Reserve>> map(ReserveSearch search) {
-        return reserveMapper.datesUntil(search).collect(Collectors.toMap(date -> date, _ -> new HashSet<>()));
+    Map<LocalDate, SortedSet<ReserveByTimeShort>> datesMap(ReserveSearch search, Comparator<ReserveByTimeShort> c) {
+        return reserveMapper.datesUntil(search).collect(Collectors.toMap(date -> date, _ -> new TreeSet<>(c)));
     }
 }

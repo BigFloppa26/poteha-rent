@@ -6,7 +6,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Setter
@@ -22,7 +22,7 @@ public class ReserveShort {
     public static class ReserveByDateShort {
         private LocalDate date;
         private DayOfWeek dayOfWeek;
-        private List<ReserveByTimeShort> reserves;
+        private Set<ReserveByTimeShort> reserves;
     }
 
     @Getter
