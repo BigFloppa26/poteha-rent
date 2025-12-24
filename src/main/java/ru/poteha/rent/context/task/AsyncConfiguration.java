@@ -17,11 +17,11 @@ import java.util.concurrent.Executor;
 @RequiredArgsConstructor
 public class AsyncConfiguration implements AsyncConfigurer {
 
+    private final Executor asyncExecutor;
+
     @Override
     public Executor getAsyncExecutor() {
-        var executor = new SimpleAsyncTaskExecutor();
-        executor.setTaskDecorator(new ContextPropagatingTaskDecorator());
-        return executor;
+        return asyncExecutor;
     }
 
     @Override

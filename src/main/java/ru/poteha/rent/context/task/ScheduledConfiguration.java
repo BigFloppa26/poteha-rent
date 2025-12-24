@@ -9,6 +9,8 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 
+import java.util.concurrent.Executor;
+
 @Slf4j
 @Configuration
 @EnableScheduling
@@ -16,8 +18,9 @@ import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 public class ScheduledConfiguration {
 
     @Bean
-    TaskScheduler taskScheduler(LockProvider lockProvider) {
+    TaskScheduler taskScheduler(LockProvider lockProvider, Executor scheduleExecutor) {
         var scheduler = new SimpleAsyncTaskScheduler();
+        scheduler.setTargetTaskExecutor(scheduleExecutor);
         scheduler.setTaskDecorator(runnable -> lockProvider.lock(runnable) ? runnable : null);
         scheduler.setErrorHandler(error -> log.error("Ошибка фонового процесса: ", error));
         return scheduler;
