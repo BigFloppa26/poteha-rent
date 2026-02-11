@@ -18,6 +18,8 @@ import ru.poteha.rent.user.impl.jpa.User_;
 import ru.poteha.rent.user.model.*;
 import ru.poteha.rent.user.model.UserModify.*;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -68,27 +70,38 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void changePassword(UUID userId, ChangePassword model) {
-        var user = userRepository.findById(userId).orElseThrow(UserException.NotFound::new);
-        user.setPassword(model.getNewPassword());
-        userRepository.save(user);
+        var result = userRepository.update((rt, cu, cb) -> {
+            cu.set(rt.get(User_.PASSWORD), model.getNewPassword());
+            cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
+            return cb.equal(rt.get(User_.ID), userId);
+        });
+
+        if (result != 1) throw new UserException.NotFound();
     }
 
     @Override
-    @Transactional
     public void becomeOwner(UUID userId, BecomeOwner model) {
-        var user = userRepository.findById(userId).orElseThrow(UserException.NotFound::new);
-        userMapper.update(user, model);
-        userRepository.save(user);
+        userRepository.update((rt, cu, cb) -> {
+            cu.set(rt.get(User_.AUTHORITIES), List.of(Role.OWNER, Role.RENTER));
+            cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
+            return cb.equal(rt.get(User_.ID), userId);
+        });
     }
 
     @Override
-    @Transactional
     public void addFailedPasswordAttempt(String username) {
-        userRepository.findByUsername(username).ifPresent(user -> {
-            userMapper.updateByFailedPasswordAttempts(user, 1, it -> it < 3);
-            userRepository.save(user);
+        userRepository.update((rt, cu, cb) -> {
+            cu.set(rt.get(User_.failedPwdAttempts),
+                    cb.sum(cb.coalesce(rt.get(User_.FAILED_PWD_ATTEMPTS), cb.literal(0)), cb.literal(1)));
+            cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
+            return cb.and(
+                    cb.equal(rt.get(User_.USERNAME), username),
+                    cb.or(
+                            cb.isNull(rt.get(User_.FAILED_PWD_ATTEMPTS)),
+                            cb.lessThan(rt.get(User_.FAILED_PWD_ATTEMPTS), 3)
+                    )
+            );
         });
     }
 

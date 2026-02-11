@@ -26,21 +26,12 @@ class UserMappers implements UserMapper {
         return user;
     }
 
-    void update(User user, BecomeOwner model) {
-        user.setAuthorities(List.of(Role.RENTER, Role.OWNER));
-    }
-
     void update(User user, OAuth2User oAuth2User, boolean enabled) {
         user.setUsername(oAuth2User.getName());
         if (user.getAuthorities() == null) {
             user.setAuthorities(List.of(Role.RENTER));
             user.setEnabled(enabled);
         }
-    }
-
-    void updateByFailedPasswordAttempts(User user, int plus, Function<Integer, Boolean> function) {
-        user.setFailedPwdAttempts(user.getFailedPwdAttempts() != null ? user.getFailedPwdAttempts() + plus : plus);
-        user.setEnabled(function.apply(user.getFailedPwdAttempts()));
     }
 
     @Override
