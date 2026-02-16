@@ -33,6 +33,7 @@ public class User implements UserDetails {
     @JdbcTypeCode(SqlTypes.ARRAY)
     private List<Role> authorities;
 
+    @Column(nullable = false)
     private String username;
     private String password;
     private boolean enabled;

@@ -18,6 +18,8 @@ public class Auth {
     @Id
     @GeneratedValue
     private UUID id;
+
+    @Column(nullable = false)
     private String jti;
 
     @Version
