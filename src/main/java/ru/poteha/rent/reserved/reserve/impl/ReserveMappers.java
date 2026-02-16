@@ -1,5 +1,6 @@
 package ru.poteha.rent.reserved.reserve.impl;
 
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveCreate.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.*;
+import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.Role;
 
 import java.time.LocalDate;
@@ -23,6 +25,9 @@ import java.util.stream.Stream;
 @Component
 @RequiredArgsConstructor
 class ReserveMappers implements ReserveMapper {
+
+    private final EntityManager entityManager;
+
     @Override
     public void updateSearch(ReserveSearch search, List<Role> userRoles, UUID userId) {
         if (userRoles.contains(Role.RENTER) && userRoles.size() == 1) {
@@ -91,11 +96,12 @@ class ReserveMappers implements ReserveMapper {
         return reserve.getStartReserve().toLocalDate().datesUntil(reserve.getEndReserve().toLocalDate());
     }
 
-    Reserve fromCreate(ReserveCreate create) {
+    Reserve fromCreate(ReserveCreate create, UUID userId) {
         var reserve = new Reserve();
         reserve.setStartReserve(create.getStartReserve());
         reserve.setEndReserve(create.getEndReserve());
         reserve.setStatus(ReserveStatus.PENDING);
+        reserve.setRenter(entityManager.getReference(User.class, userId));
         return reserve;
     }
 
