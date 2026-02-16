@@ -83,7 +83,7 @@ public class ReserveServiceImpl implements ReserveService {
         if (boats.size() != boatMap.size())
             throw new ReserveException.BoatNotFound();
 
-        var reserve = reserveMapper.fromCreate(create);
+        var reserve = reserveMapper.fromCreate(create, userId);
         for (var boat : boats) {
             verifyBase(reserve, boat);
             reserveMapper.updateReserve(reserve, boat, boatMap.get(boat.getId()));
