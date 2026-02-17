@@ -4,11 +4,13 @@ import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor.SpecificationFluentQuery;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByTimeShort;
 import ru.poteha.rent.user.impl.jpa.User_;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -34,10 +37,16 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.time.LocalDateTime.now;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReserveServiceImpl implements ReserveService {
+
+    @Value("${reserve.status.confirmed.wait}")
+    private Duration reserveConfirmationTime;
+
     private final ReserveRepository reserveRepository;
     private final BoatRepository boatRepository;
     private final ReserveMappers reserveMapper;
@@ -93,6 +102,25 @@ public class ReserveServiceImpl implements ReserveService {
             }
         }
         return reserveMapper.toDetail(reserveRepository.save(reserve));
+    }
+
+    @Override
+    @Transactional
+    public void verifyAndConfirm(UUID reserveId, UUID ownerId) {
+        reserveRepository.findOne((rt, cq, cb) -> cb.and(
+                        cb.equal(rt.get(Reserve_.ID), reserveId),
+                        cb.between(rt.get(Reserve_.CREATED), now().minus(reserveConfirmationTime), now())
+                )
+        ).ifPresent(reserve -> {
+
+            if (!reserve.getBase().getOwner().getId().equals(ownerId))
+                throw new AccessDeniedException("Доступ запрещён");
+            if (!reserve.getStatus().equals(ReserveStatus.PENDING))
+                throw new ReserveException.ConfirmException();
+
+            reserve.setStatus(ReserveStatus.CONFIRMED);
+            reserveRepository.save(reserve);
+        });
     }
 
     void verifyBase(Reserve reserve, BoatOption option) {
