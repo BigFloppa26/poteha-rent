@@ -20,4 +20,6 @@ public interface ReserveService {
     boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats);
 
     ReserveDetail createReserve(ReserveCreate reserve, UUID userId);
+
+    void verifyAndConfirm(UUID id, UUID ownerId);
 }

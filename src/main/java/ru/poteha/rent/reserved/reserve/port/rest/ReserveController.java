@@ -58,11 +58,22 @@ public class ReserveController {
 
     @ApiOperation(
             method = RequestMethod.POST,
-            description = "",
+            description = "Создание бронирования",
             tags = "Аренда"
     )
     ReserveDetail createReserve(@RequestBody @Valid ReserveCreate reserve,
                                 @AuthenticationPrincipal UUID userId) {
         return reserveService.createReserve(reserve, userId);
+    }
+
+    @ApiOperation(
+            path = "/{id}/confirmed",
+            method = RequestMethod.PUT,
+            description = "Подтверждение бронирования",
+            tags = "Аренда",
+            authorize = "hasAuthority('OWNER')"
+    )
+    void confirmedReserve(@PathVariable UUID id, @AuthenticationPrincipal UUID userId) {
+        reserveService.verifyAndConfirm(id, userId);
     }
 }
