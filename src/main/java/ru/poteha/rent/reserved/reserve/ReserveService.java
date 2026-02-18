@@ -22,4 +22,6 @@ public interface ReserveService {
     ReserveDetail createReserve(ReserveCreate reserve, UUID userId);
 
     void verifyAndConfirm(UUID id, UUID ownerId);
+
+    void verifyAndCanceled(UUID id, UUID userId);
 }

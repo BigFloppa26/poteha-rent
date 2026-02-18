@@ -67,6 +67,8 @@ reserve:
   status:
     confirmed:
       wait: 1d
+    canceled:
+      wait: 1d
 
 server:
   port: 8080
