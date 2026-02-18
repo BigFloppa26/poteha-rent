@@ -46,6 +46,8 @@ public class ReserveServiceImpl implements ReserveService {
 
     @Value("${reserve.status.confirmed.wait}")
     private Duration reserveConfirmationTime;
+    @Value("${reserve.status.canceled.wait}")
+    private Duration reserveCanceledTime;
 
     private final ReserveRepository reserveRepository;
     private final BoatRepository boatRepository;
@@ -119,6 +121,25 @@ public class ReserveServiceImpl implements ReserveService {
                 throw new ReserveException.ConfirmException();
 
             reserve.setStatus(ReserveStatus.CONFIRMED);
+            reserveRepository.save(reserve);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void verifyAndCanceled(UUID reserveId, UUID ownerId) {
+        reserveRepository.findOne((rt, cq, cb) -> cb.and(
+                        cb.equal(rt.get(Reserve_.ID), reserveId),
+                        cb.between(rt.get(Reserve_.CREATED), now().minus(reserveCanceledTime), now())
+                )
+        ).ifPresent(reserve -> {
+
+            if (!reserve.getBase().getOwner().getId().equals(ownerId))
+                throw new AccessDeniedException("Доступ запрещён");
+            if (!reserve.getStatus().equals(ReserveStatus.PENDING))
+                throw new ReserveException.CanceledException();
+
+            reserve.setStatus(ReserveStatus.CANCELED);
             reserveRepository.save(reserve);
         });
     }

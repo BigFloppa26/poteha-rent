@@ -36,4 +36,8 @@ public class ReserveException extends ErrorResponseException {
     public static class ConfirmException extends ReserveException {
         public ConfirmException() { super(HttpStatus.BAD_REQUEST); }
     }
+
+    public static class CanceledException extends ReserveException {
+        public CanceledException() { super(HttpStatus.BAD_REQUEST); }
+    }
 }

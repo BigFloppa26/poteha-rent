@@ -76,4 +76,15 @@ public class ReserveController {
     void confirmedReserve(@PathVariable UUID id, @AuthenticationPrincipal UUID userId) {
         reserveService.verifyAndConfirm(id, userId);
     }
+
+    @ApiOperation(
+            path = "/{id}/canceled",
+            method = RequestMethod.PUT,
+            description = "Отмена бронирования",
+            tags = "Аренда",
+            authorize = "hasAuthority('OWNER')"
+    )
+    void canceledReserve(@PathVariable UUID id, @AuthenticationPrincipal UUID userId) {
+        reserveService.verifyAndCanceled(id, userId);
+    }
 }
