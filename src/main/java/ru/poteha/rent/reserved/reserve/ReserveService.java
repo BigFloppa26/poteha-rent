@@ -7,8 +7,6 @@ import org.springframework.data.domain.Sort;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 
-import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,8 +14,6 @@ public interface ReserveService {
     Page<@NonNull ReserveShort> searchBy(ReserveSearch search, Pageable page);
 
     List<ReserveByDateShort> searchBy(ReserveSearch search, Sort sort);
-
-    boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats);
 
     ReserveDetail createReserve(ReserveCreate reserve, UUID userId);
 

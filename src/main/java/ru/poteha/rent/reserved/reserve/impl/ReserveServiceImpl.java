@@ -17,12 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.base.base.impl.jpa.Base_;
 import ru.poteha.rent.boats.boat.BoatRepository;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
-import ru.poteha.rent.boats.boat.impl.jpa.Boat_;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.reserve.ReserveRepository;
 import ru.poteha.rent.reserved.reserve.ReserveService;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
-import ru.poteha.rent.reserved.reserve.impl.jpa.ReserveObject_;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.reserve.model.*;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
@@ -31,7 +29,6 @@ import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
@@ -52,6 +49,7 @@ public class ReserveServiceImpl implements ReserveService {
     private final ReserveRepository reserveRepository;
     private final BoatRepository boatRepository;
     private final ReserveMappers reserveMapper;
+    private final ReserveChecks reserveCheck;
 
     @Override
     public Page<@NonNull ReserveShort> searchBy(ReserveSearch search, Pageable page) {
@@ -74,21 +72,12 @@ public class ReserveServiceImpl implements ReserveService {
     }
 
     @Override
-    public boolean isReservedTimeByBoats(LocalDateTime start, LocalDateTime end, Collection<UUID> boats) {
-        return reserveRepository.exists((rt, cq, cb) -> cb.and(
-                rt.get(Reserve_.OBJECTS).get(ReserveObject_.BOAT).get(Boat_.ID).in(boats),
-                cb.between(rt.get(Reserve_.START_RESERVE), start, end),
-                cb.between(rt.get(Reserve_.END_RESERVE), start, end)
-        ));
-    }
-
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public ReserveDetail createReserve(ReserveCreate create, UUID userId) {
         var boatMap = reserveMapper.mapCreateBoat(create.getBoats());
         var optionMap = reserveMapper.mapCreateOptions(boatMap.values());
 
-        if (isReservedTimeByBoats(create.getStartReserve(), create.getEndReserve(), boatMap.keySet()))
+        if (reserveCheck.isReservedTimeByBoats(create.getStartReserve(), create.getEndReserve(), boatMap.keySet()))
             throw new ReserveException.ReserveIsBusy();
         var boats = boatRepository.findAllById(boatMap.keySet());
         if (boats.size() != boatMap.size())
