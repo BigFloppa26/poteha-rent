@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.2</version>
+        <version>4.0.3</version>
         <relativePath/>
     </parent>
 
@@ -16,7 +16,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <openapi.version>7.19.0</openapi.version>
+        <openapi.version>7.20.0</openapi.version>
         <springdoc.version>3.0.1</springdoc.version>
     </properties>
 
