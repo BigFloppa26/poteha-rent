@@ -3,6 +3,7 @@ package ru.poteha.rent.auth.impl;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSSigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -98,16 +99,22 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void jwtFilter(HttpServletRequest rq, HttpServletResponse rp, FilterChain chain) throws ServletException, IOException {
-        authorizationBearer(rq, accessToken -> {
-            var auth = createAuthentication(accessToken);
-            SecurityContextHolder.getContext().setAuthentication(auth);
-        });
-        chain.doFilter(rq, rp);
+    public void jwtFilter(HttpServletRequest rq, HttpServletResponse rp, FilterChain chain) {
+        try {
+            authorizationBearer(rq, accessToken -> {
+                var auth = createAuthentication(accessToken);
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            });
+            chain.doFilter(rq, rp);
+        } catch (BadCredentialsException e) {
+            failure(rq, rp, e);
+        } catch (Exception e) {
+            failure(rq, rp, new BadCredentialsException(e.getMessage()));
+        }
     }
 
     @Override
-    public void jwtFilter(ServletRequest rq, ServletResponse rp, FilterChain chain) throws ServletException, IOException {
+    public void jwtFilter(ServletRequest rq, ServletResponse rp, FilterChain chain) {
         this.jwtFilter((HttpServletRequest) rq, (HttpServletResponse) rp, chain);
     }
 
@@ -123,7 +130,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void failure(HttpServletRequest rq, HttpServletResponse rp, RuntimeException except) {
         if (except instanceof BadCredentialsException badCredentialsException)
-            userService.addFailedPasswordAttempt(badCredentialsException.getAuthenticationRequest().getName());
+            if (badCredentialsException.getAuthenticationRequest() != null)
+                userService.addFailedPasswordAttempt(badCredentialsException.getAuthenticationRequest().getName());
         failureHandle(rp, except);
     }
 
@@ -185,17 +193,26 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    Authentication createAuthentication(String bearerToken) {
-        return authMapper.toAuthentication(authRepository::findByJtiAndUserId, () -> {
-            try {
-                var signed = SignedJWT.parse(bearerToken);
-                if (!signed.verify(rsassaVerifier))
-                    throw new BadCredentialsException("Ошибка авторизации");
-                return signed.getJWTClaimsSet();
-            } catch (JOSEException | ParseException e) {
-                throw new BadCredentialsException("Ошибка авторизации");
+    JWTClaimsSet validateJwt(String bearerToken) throws BadCredentialsException {
+        try {
+            var signedJWT = SignedJWT.parse(bearerToken);
+            var expirationDate = signedJWT.getJWTClaimsSet().getExpirationTime();
+
+            if (expirationDate == null || expirationDate.before(new Date())) {
+                throw new BadCredentialsException("Срок действия токена истек");
             }
-        });
+            if (!signedJWT.verify(rsassaVerifier)) {
+                throw new BadCredentialsException("Недействительная подпись токена");
+            }
+
+            return signedJWT.getJWTClaimsSet();
+        } catch (JOSEException | ParseException e) {
+            throw new BadCredentialsException("Ошибка при обработке токена: " + e.getMessage());
+        }
+    }
+
+    Authentication createAuthentication(String bearerToken) {
+        return authMapper.toAuthentication(authRepository::findByJtiAndUserId, () -> validateJwt(bearerToken));
     }
 
     AuthToken createToken(Auth auth) {
