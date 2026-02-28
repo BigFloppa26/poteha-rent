@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import ru.poteha.rent.auth.model.AuthCreate;
+import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 
@@ -25,7 +26,7 @@ public interface AuthService extends UserDetailsService {
 
     Page<AuthShort> searchBy(UUID userId, Pageable page);
 
-    AuthToken updateAccessToken(String refresh, String access, String userAgent);
+    AuthToken updateAccessToken(AuthRefresh refresh, String userAgent);
 
     AuthToken createAccessToken(AuthCreate model);
 

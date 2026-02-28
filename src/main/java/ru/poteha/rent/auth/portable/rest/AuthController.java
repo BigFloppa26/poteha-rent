@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.auth.AuthService;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.auth.model.AuthCreate;
+import ru.poteha.rent.auth.model.AuthRefresh;
 import ru.poteha.rent.auth.model.AuthShort;
 import ru.poteha.rent.auth.model.AuthToken;
 import ru.poteha.rent.confirm.ConfirmService;
@@ -69,10 +70,12 @@ public class AuthController {
             tags = "Авторизация",
             authorize = "permitAll()"
     )
-    ResponseEntity<@NonNull AuthToken> refresh(@RequestHeader(name = "User-Agent") String userAgent,
-                                               @CookieValue(name = "Authorization", required = false) String refresh,
-                                               @RequestHeader(name = "Authorization", required = false) String access) {
-        var token = authService.updateAccessToken(refresh, access, userAgent);
+    ResponseEntity<@NonNull AuthToken> refresh(@CookieValue(name = "Authorization", required = false) UUID refresh,
+                                               @RequestHeader(name = "User-Agent") String userAgent,
+                                               @RequestBody AuthRefresh request) {
+        if (refresh != null)
+            request.setRefreshToken(refresh);
+        var token = authService.updateAccessToken(request, userAgent);
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, "Authorization=" + token.getRefreshToken() + "; HttpOnly")
                 .body(token);

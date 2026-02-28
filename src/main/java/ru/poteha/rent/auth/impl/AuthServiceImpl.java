@@ -80,9 +80,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public AuthToken updateAccessToken(String refresh, String access, String userAgent) {
-        var auth = authRepository.findById(UUID.fromString(refresh)).orElseThrow(AuthException.Failed::new);
-        if (!auth.getUserAgent().equals(userAgent))
+    public AuthToken updateAccessToken(AuthRefresh refresh, String userAgent) {
+        var auth = authRepository.findById(refresh.getRefreshToken()).orElseThrow(AuthException.Failed::new);
+        if (!auth.getUserAgent().equalsIgnoreCase(userAgent))
             throw new BadCredentialsException("Ошибка проверки прав");
         if (!auth.getUser().isEnabled())
             throw new DisabledException("Пользователь деактивирован");
