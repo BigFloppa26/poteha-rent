@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.auth.impl.jpa.Auth;
+import ru.poteha.rent.auth.portable.rest.AuthController;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
 import ru.poteha.rent.confirm.model.ConfirmFactory;

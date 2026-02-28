@@ -19,6 +19,7 @@ import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.support.discuss.SupportDiscussRepository;
 import ru.poteha.rent.support.request.SupportRequestRepository;
+import ru.poteha.rent.support.request.portable.rest.SupportRequestController;
 import ru.poteha.rent.user.UserService;
 
 import static ru.poteha.rent.support.request.RequestTestDataFactory.*;

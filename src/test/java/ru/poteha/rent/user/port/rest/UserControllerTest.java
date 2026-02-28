@@ -18,6 +18,7 @@ import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.user.*;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
+import ru.poteha.rent.user.portable.rest.UserController;
 
 import java.util.*;
 

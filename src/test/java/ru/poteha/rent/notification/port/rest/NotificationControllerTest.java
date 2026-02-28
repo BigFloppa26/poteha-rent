@@ -21,6 +21,7 @@ import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.notification.NotificationRepository;
 import ru.poteha.rent.notification.impl.jpa.Notification;
+import ru.poteha.rent.notification.portable.rest.NotificationController;
 import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 

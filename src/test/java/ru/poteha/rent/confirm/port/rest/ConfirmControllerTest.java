@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import ru.poteha.rent.auth.AuthRepository;
 import ru.poteha.rent.confirm.ConfirmRepository;
 import ru.poteha.rent.confirm.impl.jpa.Confirm;
+import ru.poteha.rent.confirm.portable.rest.ConfirmController;
 import ru.poteha.rent.context.rest.property.MinioProperties;
 import ru.poteha.rent.itemstatic.feature.FeatureToggle;
 import ru.poteha.rent.notification.NotificationService;
