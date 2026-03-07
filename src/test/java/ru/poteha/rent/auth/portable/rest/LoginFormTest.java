@@ -74,7 +74,7 @@ public class LoginFormTest {
                 jsonPath("$.confirmed").value("true")
         );
 
-        mockMvc.perform(get("/auth/token")
+        mockMvc.perform(get("/token")
                 .queryParam("confirmId", UUID.randomUUID().toString())
         ).andExpectAll(
                 status().is2xxSuccessful(),

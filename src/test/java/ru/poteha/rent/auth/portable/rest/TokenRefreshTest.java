@@ -57,7 +57,7 @@ public class TokenRefreshTest {
         defaultAuthRepositoryFindById(authRepository, true);
         defaultAuthRepositorySave(authRepository);
 
-        mockMvc.perform(put("/auth/refresh")
+        mockMvc.perform(put("/token/refresh")
                 .header("User-Agent", "Windows 11")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"refreshToken\": \"4e55a5e3-beda-4210-a0f9-85097e5e6069\"}")
