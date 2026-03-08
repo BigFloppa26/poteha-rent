@@ -2,7 +2,6 @@ package ru.poteha.rent.boats.favorite.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.boats.favorite.BoatFavoriteRepository;
@@ -18,13 +17,11 @@ public class BoatFavoriteServiceImpl implements BoatFavoriteService {
     private final BoatFavoriteRepository boatFavoriteRepository;
     private final BoatFavoriteMappers boatFavoriteMapper;
 
-    @Async
     @Override
     public void removeBoatFavorite(UUID boatId, UUID userId) {
         boatFavoriteRepository.deleteByBoatIdAndUserId(boatId, userId);
     }
 
-    @Async
     @Override
     @Transactional
     public void addBoatFavorite(UUID boatId, UUID userId) {

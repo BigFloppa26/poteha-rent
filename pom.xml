@@ -17,7 +17,7 @@
     <properties>
         <java.version>25</java.version>
         <openapi.version>7.20.0</openapi.version>
-        <springdoc.version>3.0.1</springdoc.version>
+        <springdoc.version>3.0.2</springdoc.version>
     </properties>
 
     <dependencies>
