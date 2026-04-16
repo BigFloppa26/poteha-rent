@@ -38,7 +38,7 @@ spring:
             user-name-attribute: default_email
 
     jwt:
-      expires: 24h
+      expires: 15m
       private: rsa/private.pem
       public: rsa/public.pem
 

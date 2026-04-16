@@ -3,20 +3,25 @@ package ru.poteha.rent.base.base.impl;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.geolatte.geom.*;
+import org.geolatte.geom.crs.CoordinateReferenceSystems;
 import org.springframework.stereotype.Component;
 import ru.poteha.rent.base.base.BaseMapper;
 import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.base.base.impl.jpa.WorkHours;
 import ru.poteha.rent.base.base.model.BaseCreate;
 import ru.poteha.rent.base.base.model.BaseDetail;
+import ru.poteha.rent.base.base.model.BaseShort;
 import ru.poteha.rent.user.impl.jpa.User;
 
 import java.util.UUID;
+
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class BaseMappers implements BaseMapper {
+
     private final EntityManager em;
 
     @Override
@@ -25,19 +30,21 @@ public class BaseMappers implements BaseMapper {
         target.setName(model.getName());
         target.setEnabled(model.isEnabled());
         target.setAddress(model.getAddress());
-        target.setLatitude(model.getLatitude());
-        target.setLongitude(model.getLongitude());
+
+        target.setPoint(new Point<>(Positions.mkPosition(G2D.class, model.getLongitude(), model.getLatitude()),
+                CoordinateReferenceSystems.WGS84));
+
         target.setDescription(model.getDescription());
         target.setOwner(em.getReference(User.class, ownerId));
-        target.setWorkHours(new WorkHours(
-                model.getMonday(),
-                model.getTuesday(),
-                model.getWednesday(),
-                model.getThursday(),
-                model.getFriday(),
-                model.getSaturday(),
-                model.getSunday()
-        ));
+
+        target.setMonday(new WorkHours(model.getMonday().getStartTime(), model.getMonday().getEndTime()));
+        target.setTuesday(new WorkHours(model.getTuesday().getStartTime(), model.getTuesday().getEndTime()));
+        target.setWednesday(new WorkHours(model.getWednesday().getStartTime(), model.getWednesday().getEndTime()));
+        target.setThursday(new WorkHours(model.getThursday().getStartTime(), model.getThursday().getEndTime()));
+        target.setFriday(new WorkHours(model.getFriday().getStartTime(), model.getFriday().getEndTime()));
+        target.setSaturday(new WorkHours(model.getSaturday().getStartTime(), model.getSaturday().getEndTime()));
+        target.setSunday(new WorkHours(model.getSunday().getStartTime(), model.getSunday().getEndTime()));
+
         return target;
     }
 
@@ -45,6 +52,15 @@ public class BaseMappers implements BaseMapper {
     public BaseDetail toDetail(Base model) {
         var target = new BaseDetail();
         target.setId(model.getId());
+        return target;
+    }
+
+    @Override
+    public BaseShort toShort(Base model) {
+        var target = new BaseShort();
+        target.setId(model.getId());
+        target.setLatitude(model.getPoint().getPosition().getLat());
+        target.setLongitude(model.getPoint().getPosition().getLon());
         return target;
     }
 }

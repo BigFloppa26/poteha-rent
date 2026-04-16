@@ -4,10 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import ru.poteha.rent.base.base.impl.jpa.WorkHours;
 
-import java.time.LocalTime;
 import java.util.List;
-import java.util.SortedSet;
 
 @Setter
 @Getter
@@ -24,11 +23,11 @@ public class BaseCreate {
     @NotNull
     private double latitude;
 
-    private SortedSet<LocalTime> monday;
-    private SortedSet<LocalTime> tuesday;
-    private SortedSet<LocalTime> wednesday;
-    private SortedSet<LocalTime> thursday;
-    private SortedSet<LocalTime> friday;
-    private SortedSet<LocalTime> saturday;
-    private SortedSet<LocalTime> sunday;
+    private WorkHours monday;
+    private WorkHours tuesday;
+    private WorkHours wednesday;
+    private WorkHours thursday;
+    private WorkHours friday;
+    private WorkHours saturday;
+    private WorkHours sunday;
 }
