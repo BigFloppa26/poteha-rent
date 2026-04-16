@@ -4,7 +4,7 @@ services:
 
   postgres:
     container_name: poteha-db
-    image: postgres:18-alpine
+    image: postgis/postgis:latest
     ports:
       - "5432:5432"
     env_file:

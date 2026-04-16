@@ -3,7 +3,10 @@ package ru.poteha.rent.base.base.impl.jpa;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.geolatte.geom.G2D;
+import org.geolatte.geom.Point;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.EmbeddedColumnNaming;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
@@ -29,11 +32,31 @@ public class Base {
     private LocalDateTime created;
     @UpdateTimestamp
     private LocalDateTime modified;
-    @Embedded
-    private WorkHours workHours;
 
-    private double longitude;
-    private double latitude;
+    @Embedded
+    @EmbeddedColumnNaming("MONDAY_%s")
+    private WorkHours monday;
+    @Embedded
+    @EmbeddedColumnNaming("TUESDAY_%s")
+    private WorkHours tuesday;
+    @Embedded
+    @EmbeddedColumnNaming("WEDNESDAY_%s")
+    private WorkHours wednesday;
+    @Embedded
+    @EmbeddedColumnNaming("THURSDAY_%s")
+    private WorkHours thursday;
+    @Embedded
+    @EmbeddedColumnNaming("FRIDAY_%s")
+    private WorkHours friday;
+    @Embedded
+    @EmbeddedColumnNaming("SATURDAY_%s")
+    private WorkHours saturday;
+    @Embedded
+    @EmbeddedColumnNaming("SUNDAY_%s")
+    private WorkHours sunday;
+
+    @JdbcTypeCode(SqlTypes.GEOMETRY)
+    private Point<G2D> point;
     private String address;
 
     @JdbcTypeCode(SqlTypes.ARRAY)
