@@ -73,4 +73,8 @@ public class Base {
 
     @OneToMany(mappedBy = "base")
     private List<BaseFavorite> favorites;
+
+    @Embedded
+    @EmbeddedColumnNaming("RATING_%s")
+    private Rating rating;
 }

@@ -15,6 +15,7 @@ import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
 import ru.poteha.rent.reserved.reserve.ReserveMapper;
 import ru.poteha.rent.reserved.reserve.ReserveService;
 import ru.poteha.rent.reserved.reserve.model.*;
+import ru.poteha.rent.reserved.reserve.model.ReserveModify.ReserveEvaluate;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 import ru.poteha.rent.user.model.Role;
 
@@ -86,5 +87,15 @@ public class ReserveController {
     )
     void canceledReserve(@PathVariable UUID id, @AuthenticationPrincipal UUID userId) {
         reserveService.verifyAndCanceled(id, userId);
+    }
+
+    @ApiOperation(
+            path = "/{id}/evaluate",
+            method = RequestMethod.PUT,
+            description = "Оценить бронь",
+            tags = "Аренда"
+    )
+    void evaluate(@PathVariable UUID id, @ParameterObject @RequestBody @Valid ReserveEvaluate request) {
+        reserveService.evaluate(id, request);
     }
 }

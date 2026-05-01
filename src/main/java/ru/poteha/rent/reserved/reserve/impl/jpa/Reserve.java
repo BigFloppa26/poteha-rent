@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.EmbeddedColumnNaming;
 import org.hibernate.annotations.UpdateTimestamp;
 import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.reserved.reserve.model.ReserveStatus;
@@ -43,4 +44,8 @@ public class Reserve {
     @ElementCollection
     @JoinTable(name = "APP_RESERVE_OBJECT")
     private List<ReserveObject> objects = new ArrayList<>();
+
+    @Embedded
+    @EmbeddedColumnNaming("MARK_%s")
+    private Mark mark;
 }

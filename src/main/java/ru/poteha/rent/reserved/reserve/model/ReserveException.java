@@ -40,4 +40,20 @@ public class ReserveException extends ErrorResponseException {
     public static class CanceledException extends ReserveException {
         public CanceledException() { super(HttpStatus.BAD_REQUEST); }
     }
+
+    public static class TimeIsExpire extends ReserveException {
+        public TimeIsExpire() { super(HttpStatus.BAD_REQUEST);}
+    }
+
+    public static class MarkIsAlreadyExists extends ReserveException {
+        public MarkIsAlreadyExists() { super(HttpStatus.BAD_REQUEST); }
+    }
+
+    public static class IncorrectReserveStatusForEvaluate extends ReserveException {
+        public IncorrectReserveStatusForEvaluate() { super(HttpStatus.BAD_REQUEST); }
+    }
+
+    public static class UpdateMarkException extends ReserveException {
+        public UpdateMarkException() { super(HttpStatus.BAD_REQUEST);}
+    }
 }
