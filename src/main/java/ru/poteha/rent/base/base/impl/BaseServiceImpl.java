@@ -12,6 +12,7 @@ import ru.poteha.rent.base.base.BaseRepository;
 import ru.poteha.rent.base.base.BaseService;
 import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.base.base.impl.jpa.Base_;
+import ru.poteha.rent.base.base.impl.jpa.Rating_;
 import ru.poteha.rent.base.base.impl.jpa.WorkHours_;
 import ru.poteha.rent.base.base.model.BaseCreate;
 import ru.poteha.rent.base.base.model.BaseDetail;
@@ -84,7 +85,11 @@ public class BaseServiceImpl implements BaseService {
                                 return null;
                             }
                             return cb.and(dayPredicates.toArray(new Predicate[0]));
-                        }
+                        },
+                        (rt, cq, cb) ->
+                                search.getRating() != null
+                                ? cb.ge(rt.get(Base_.RATING).get(Rating_.VALUE), search.getRating())
+                                : null
                 )
         );
         return listBases.stream()
