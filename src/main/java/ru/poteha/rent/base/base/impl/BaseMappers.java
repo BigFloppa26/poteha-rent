@@ -14,6 +14,7 @@ import ru.poteha.rent.base.base.model.BaseDetail;
 import ru.poteha.rent.base.base.model.BaseShort;
 import ru.poteha.rent.user.impl.jpa.User;
 
+import java.util.Collections;
 import java.util.UUID;
 
 
@@ -51,7 +52,29 @@ public class BaseMappers implements BaseMapper {
     @Override
     public BaseDetail toDetail(Base model) {
         var target = new BaseDetail();
+
+        target.setFavorites(model.getFavorites() != null ? model.getFavorites() : Collections.emptySet());
+        target.setMessages(model.getMessages() != null ? model.getMessages() : Collections.emptySet());
+        target.setPhotos(model.getPhotos() != null ? model.getPhotos() : Collections.emptyList());
+
         target.setId(model.getId());
+        target.setCreated(model.getCreated());
+        target.setDescription(model.getDescription());
+        target.setAddress(model.getAddress());
+        target.setName(model.getName());
+
+        target.setMonday(model.getMonday());
+        target.setTuesday(model.getTuesday());
+        target.setWednesday(model.getWednesday());
+        target.setThursday(model.getThursday());
+        target.setFriday(model.getFriday());
+        target.setSaturday(model.getSaturday());
+        target.setSunday(model.getSunday());
+        target.setOwnerId(model.getOwner().getId());
+        target.setPoint(new org.springframework.data.geo.Point(
+                    model.getPoint().getPosition().getLon(),
+                    model.getPoint().getPosition().getLat()
+            ));
         return target;
     }
 

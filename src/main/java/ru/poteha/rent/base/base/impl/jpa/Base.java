@@ -16,6 +16,7 @@ import ru.poteha.rent.user.impl.jpa.User;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Setter
@@ -69,10 +70,10 @@ public class Base {
     private User owner;
 
     @OneToMany(mappedBy = "base")
-    private List<BaseMessage> messages;
+    private Set<BaseMessage> messages;
 
     @OneToMany(mappedBy = "base")
-    private List<BaseFavorite> favorites;
+    private Set<BaseFavorite> favorites;
 
     @Embedded
     @EmbeddedColumnNaming("RATING_%s")

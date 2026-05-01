@@ -14,10 +14,8 @@ import ru.poteha.rent.base.base.impl.jpa.Base;
 import ru.poteha.rent.base.base.impl.jpa.Base_;
 import ru.poteha.rent.base.base.impl.jpa.Rating_;
 import ru.poteha.rent.base.base.impl.jpa.WorkHours_;
-import ru.poteha.rent.base.base.model.BaseCreate;
-import ru.poteha.rent.base.base.model.BaseDetail;
-import ru.poteha.rent.base.base.model.BaseSearch;
-import ru.poteha.rent.base.base.model.BaseShort;
+import ru.poteha.rent.base.base.model.*;
+import ru.poteha.rent.user.model.Role;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -88,13 +86,35 @@ public class BaseServiceImpl implements BaseService {
                         },
                         (rt, cq, cb) ->
                                 search.getRating() != null
-                                ? cb.ge(rt.get(Base_.RATING).get(Rating_.VALUE), search.getRating())
-                                : null
+                                        ? cb.ge(rt.get(Base_.RATING).get(Rating_.VALUE), search.getRating())
+                                        : null
                 )
         );
         return listBases.stream()
                 .map(baseMapper::toShort)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public BaseDetail searchBaseById(UUID baseId, List<Role> userRoles) {
+
+        var base = baseRepository.findOne(
+                (rt, cq, cb) -> {
+
+                    rt.fetch(Base_.OWNER, JoinType.LEFT);
+                    rt.fetch(Base_.FAVORITES, JoinType.LEFT);
+                    rt.fetch(Base_.MESSAGES, JoinType.LEFT);
+
+                    return cb.equal(rt.get(Base_.ID), baseId);
+                }
+        ).orElseThrow(BaseException.NotFound::new);
+
+        if (!userRoles.contains(Role.ADMIN)) {
+            if (!base.isEnabled()) {
+                throw new BaseException.NotFound();
+            }
+        }
+        return baseMapper.toDetail(base);
     }
 
     private Path<LocalTime> getDayField(DayOfWeek day, Root<Base> rt) {

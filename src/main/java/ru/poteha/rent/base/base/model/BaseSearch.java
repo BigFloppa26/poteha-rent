@@ -19,6 +19,7 @@ public class BaseSearch {
 
     private static final GeometryFactory GEOMETRY_FACTORY = new GeometryFactory();
 
+    private boolean enabled;
     @NotNull
     @DecimalMin("-90.0")
     @DecimalMax("90.0")
