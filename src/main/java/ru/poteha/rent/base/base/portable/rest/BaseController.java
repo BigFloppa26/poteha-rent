@@ -12,6 +12,8 @@ import ru.poteha.rent.base.base.model.BaseDetail;
 import ru.poteha.rent.base.base.model.BaseSearch;
 import ru.poteha.rent.base.base.model.BaseShort;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
+import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
+import ru.poteha.rent.user.model.Role;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,5 +44,15 @@ public class BaseController {
     )
     List<BaseShort> findBasesByFilters(@ParameterObject @Valid BaseSearch search) {
         return baseService.findBasesBySearch(search);
+    }
+
+    @ApiOperation(
+            path = "/{baseId}",
+            method = RequestMethod.GET,
+            description = "Получение информации о базе",
+            tags = "Лодочная база"
+    )
+    BaseDetail searchBase(@PathVariable UUID baseId, @AuthenticationRoles List<Role> roles) {
+        return baseService.searchBaseById(baseId, roles);
     }
 }
