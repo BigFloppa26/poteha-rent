@@ -1,9 +1,6 @@
 package ru.poteha.rent.base.base.model;
 
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.locationtech.jts.geom.Coordinate;
@@ -40,6 +37,9 @@ public class BaseSearch {
     private LocalTime startTime = LocalTime.of(0, 0);
     private LocalTime endTime = LocalTime.of(23, 59, 59);
     private boolean hasPhoto;
+    @Min(1)
+    @Max(5)
+    private Double rating;
 
     public Point getPoint() {
         var point = GEOMETRY_FACTORY.createPoint(new Coordinate(this.longitude, this.latitude));
