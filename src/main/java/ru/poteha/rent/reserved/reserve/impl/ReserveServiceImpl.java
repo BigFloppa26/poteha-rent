@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,20 +16,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.poteha.rent.base.base.impl.jpa.Base_;
+import ru.poteha.rent.base.base.model.BaseEvents.RatingUpdateEvent;
 import ru.poteha.rent.boats.boat.BoatRepository;
 import ru.poteha.rent.boats.boat.impl.jpa.Boat;
 import ru.poteha.rent.boats.option.impl.jpa.BoatOption;
 import ru.poteha.rent.reserved.reserve.ReserveRepository;
 import ru.poteha.rent.reserved.reserve.ReserveService;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Mark;
+import ru.poteha.rent.reserved.reserve.impl.jpa.Mark_;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve;
 import ru.poteha.rent.reserved.reserve.impl.jpa.Reserve_;
 import ru.poteha.rent.reserved.reserve.model.*;
+import ru.poteha.rent.reserved.reserve.model.ReserveModify.ReserveEvaluate;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByDateShort;
 import ru.poteha.rent.reserved.reserve.model.ReserveShort.ReserveByTimeShort;
 import ru.poteha.rent.user.impl.jpa.User_;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
@@ -45,7 +51,10 @@ public class ReserveServiceImpl implements ReserveService {
     private Duration reserveConfirmationTime;
     @Value("${reserve.status.canceled.wait}")
     private Duration reserveCanceledTime;
+    @Value("${reserve.waitingTimeForAssessment}")
+    private Duration waitingTimeForAssessment;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
     private final ReserveRepository reserveRepository;
     private final BoatRepository boatRepository;
     private final ReserveMappers reserveMapper;
@@ -131,6 +140,49 @@ public class ReserveServiceImpl implements ReserveService {
             reserve.setStatus(ReserveStatus.CANCELED);
             reserveRepository.save(reserve);
         });
+    }
+
+    @Override
+    @Transactional
+    public void evaluate(UUID reserveId, ReserveEvaluate request) {
+        reserveRepository.findById(reserveId).ifPresent(reserve -> {
+
+            if (reserve.getMark() != null)
+                throw new ReserveException.MarkIsAlreadyExists();
+            if (reserve.getCreated().isBefore(now().minus(waitingTimeForAssessment)))
+                throw new ReserveException.TimeIsExpire();
+
+            long result;
+            if (reserve.getStatus().equals(ReserveStatus.CANCELED)) {
+                result = updateMark(reserveId, request, MarkType.DECLINE);
+            } else if (reserve.getStatus().equals(ReserveStatus.CONFIRMED)) {
+                result = updateMark(reserveId, request, MarkType.FINISH);
+            } else
+                throw new ReserveException.IncorrectReserveStatusForEvaluate();
+
+            if (result <= 0) throw new ReserveException.UpdateMarkException();
+
+            applicationEventPublisher.publishEvent(new RatingUpdateEvent(reserve.getBase().getId()));
+        });
+    }
+
+    private long updateMark(UUID reserveId, ReserveEvaluate request, MarkType markType) {
+
+        return reserveRepository.update((rt, cu, cb) -> {
+
+            cu.set(rt.get(Reserve_.MARK).get(Mark_.VALUE), request.getValue())
+                    .set(rt.get(Reserve_.MARK).get(Mark_.MESSAGE), request.getMessage())
+                    .set(rt.get(Reserve_.MARK).get(Mark_.CREATED), now())
+                    .set(rt.get(Reserve_.MARK).get(Mark_.TYPE), markType);
+
+            return cb.and(
+                    cb.equal(rt.get(Reserve_.ID), reserveId),
+                    cb.between(rt.get(Reserve_.CREATED), now().minus(waitingTimeForAssessment), now()),
+                    cb.isNull(rt.get(Reserve_.MARK).get(Mark_.VALUE)),
+                    cb.isNull(rt.get(Reserve_.MARK).get(Mark_.MESSAGE))
+            );
+        });
+
     }
 
     void verifyBase(Reserve reserve, BoatOption option) {
