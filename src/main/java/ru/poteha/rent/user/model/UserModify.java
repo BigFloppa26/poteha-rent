@@ -23,4 +23,9 @@ public class UserModify {
         private String name;
     }
 
+    @Getter
+    @Setter
+    public static class UserUpdate {
+        private String firstname;
+    }
 }
