@@ -70,6 +70,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void userUpdate(UUID userId, UserUpdate request) {
+
+        var result = userRepository.update((rt, cu, cb) -> {
+
+            cu.set(rt.get(User_.FIRST_NAME), request.getFirstname());
+            cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
+
+            return cb.and(cb.equal(rt.get(User_.ID), userId));
+        });
+
+        if (result != 1) throw new UserException.NotFound();
+    }
+
+    @Override
     public void changePassword(UUID userId, ChangePassword model) {
         var result = userRepository.update((rt, cu, cb) -> {
             cu.set(rt.get(User_.PASSWORD), model.getNewPassword());

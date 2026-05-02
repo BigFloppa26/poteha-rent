@@ -18,11 +18,8 @@ import ru.poteha.rent.context.web.annotation.AuthenticationDetails;
 import ru.poteha.rent.notification.model.NotificationCreate;
 import ru.poteha.rent.notification.model.NotificationType;
 import ru.poteha.rent.user.UserService;
-import ru.poteha.rent.user.model.UserCreate;
-import ru.poteha.rent.user.model.UserDetail;
+import ru.poteha.rent.user.model.*;
 import ru.poteha.rent.user.model.UserModify.*;
-import ru.poteha.rent.user.model.UserSearch;
-import ru.poteha.rent.user.model.UserShort;
 
 import java.net.URI;
 import java.util.UUID;
@@ -167,4 +164,13 @@ public class UserController {
         userService.create(createUser);
     }
 
+    @ApiOperation(
+            path = "/{userId}",
+            method = RequestMethod.PUT,
+            description = "Изменение пользователя",
+            tags = "Пользователи"
+    )
+    void updateUser(@PathVariable UUID userId, @RequestBody UserUpdate request) {
+        userService.userUpdate(userId, request);
+    }
 }

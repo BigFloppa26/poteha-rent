@@ -34,4 +34,6 @@ public interface UserService {
     User importOAuth2(OAuth2User oAuth2User);
 
     UserDetails loadByUsername(String name);
+
+    void userUpdate(UUID userId, UserUpdate request);
 }
