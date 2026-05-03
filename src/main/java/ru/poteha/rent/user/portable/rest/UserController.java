@@ -168,7 +168,7 @@ public class UserController {
 
     @ApiOperation(
             path = "/{userId}",
-            method = RequestMethod.POST,
+            method = RequestMethod.PATCH,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
             description = "Изменение пользователя",
             tags = "Пользователи"
@@ -176,7 +176,9 @@ public class UserController {
     void updateUser(@PathVariable UUID userId,
                     @RequestPart("data") @Valid UserUpdate request,
                     @RequestPart(value = "userPhoto", required = false) MultipartFile userPhoto) {
-        request.setUserPhoto(userPhoto);
+        if (userPhoto != null && !userPhoto.isEmpty()) {
+            request.setUserPhoto(userPhoto);
+        }
         userService.userUpdate(userId, request);
     }
 }
