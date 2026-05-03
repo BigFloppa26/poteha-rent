@@ -1,0 +1,87 @@
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.batch_size: 30
+      hibernate.order_updates: true
+      hibernate.order_inserts: true
+
+  datasource:
+    url: ${POSTGRES_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari.data-source-properties:
+      reWriteBatchedInserts: true
+
+  minio:
+    base-uri: ${MINIO_URI}
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    region: ${MINIO_REGION}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          yandex:
+            client-id: ${OAUTH2_YANDEX_CLIENT_ID}
+            client-secret: ${OAUTH2_YANDEX_CLIENT_SECRET}
+            redirect-uri: ${server.url}/login/oauth2/code/yandex
+            authorizationGrantType: authorization_code
+        provider:
+          yandex:
+            authorization-uri: https://oauth.yandex.ru/authorize
+            user-info-uri: https://login.yandex.ru/info
+            token-uri: https://oauth.yandex.ru/token
+            user-name-attribute: default_email
+
+    jwt:
+      expires: 15m
+      private: rsa/private.pem
+      public: rsa/public.pem
+
+  confirm:
+    expires: 10m
+    attempts: 3
+
+  main:
+    banner-mode: off
+  mvc:
+    problemdetails.enabled: true
+  web:
+    locale: ru
+  mail:
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    ssl.enabled: true
+  liquibase:
+    analytics-enabled: false
+  freemarker:
+    cache: true
+
+reserve:
+  waitingTimeForAssessment: 7d
+  status:
+    confirmed:
+      wait: 1d
+    canceled:
+      wait: 1d
+
+server:
+  port: 8080
+  url: ${BASE_URL:http://localhost:${server.port}}
+
+cors:
+  allow-credentials: true
+  allowed-methods: [ "GET", "POST", "PUT", "DELETE", "OPTIONS" ]
+  exposed-headers: [ "Authorization", "Set-Cookie" ]
+
+management:
+  endpoints:
+    web.exposure.include: health
+  otlp:
+    metrics.export.enabled: false
