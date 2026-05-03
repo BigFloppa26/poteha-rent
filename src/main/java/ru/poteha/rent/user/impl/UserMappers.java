@@ -2,20 +2,27 @@ package ru.poteha.rent.user.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
+import ru.poteha.rent.context.client.minio.MinioPresignedUrlGenerator;
 import ru.poteha.rent.user.UserMapper;
 import ru.poteha.rent.user.impl.jpa.User;
 import ru.poteha.rent.user.model.*;
 import ru.poteha.rent.user.model.UserModify.*;
 
+import java.net.URI;
 import java.util.List;
-import java.util.function.Function;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 class UserMappers implements UserMapper {
+
+    @Value("${spring.image.backet-name}")
+    private String BACKET_NAME;
+
+    private final MinioPresignedUrlGenerator generator;
 
     User fromCreate(UserCreate userCreate) {
         var user = new User();
@@ -36,11 +43,18 @@ class UserMappers implements UserMapper {
 
     @Override
     public UserShort toShort(User user) {
-        var userShort = new UserShort();
-        userShort.setFirstName(user.getFirstName());
-        userShort.setUsername(user.getUsername());
-        userShort.setId(user.getId());
-        return userShort;
+        var target = new UserShort();
+
+        target.setUserPhoto(
+                user.getPhoto() != null && !user.getPhoto().isBlank()
+                        ? URI.create(generator.generatePresignedUrl(BACKET_NAME, user.getPhoto()))
+                        : null
+        );
+        target.setFirstName(user.getFirstName());
+        target.setUsername(user.getUsername());
+        target.setId(user.getId());
+
+        return target;
     }
 
     @Override
@@ -49,6 +63,9 @@ class UserMappers implements UserMapper {
         detail.setUsername(user.getUsername());
         detail.setId(user.getId());
         detail.setRoles(user.getAuthorities());
+        detail.setPhoto(
+                URI.create(
+                        generator.generatePresignedUrl(user.getId() + "-photo-profile.jpeg", user.getPhoto())));
         return detail;
     }
 }

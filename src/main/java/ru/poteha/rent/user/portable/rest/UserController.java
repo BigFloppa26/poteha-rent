@@ -6,8 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
@@ -166,11 +168,15 @@ public class UserController {
 
     @ApiOperation(
             path = "/{userId}",
-            method = RequestMethod.PUT,
+            method = RequestMethod.POST,
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
             description = "Изменение пользователя",
             tags = "Пользователи"
     )
-    void updateUser(@PathVariable UUID userId, @RequestBody UserUpdate request) {
+    void updateUser(@PathVariable UUID userId,
+                    @RequestPart("data") @Valid UserUpdate request,
+                    @RequestPart(value = "userPhoto", required = false) MultipartFile userPhoto) {
+        request.setUserPhoto(userPhoto);
         userService.userUpdate(userId, request);
     }
 }

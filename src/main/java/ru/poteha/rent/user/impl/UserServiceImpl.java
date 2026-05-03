@@ -2,6 +2,8 @@ package ru.poteha.rent.user.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.openapitools.api.MinioClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -11,6 +13,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 import ru.poteha.rent.user.UserRepository;
 import ru.poteha.rent.user.UserService;
 import ru.poteha.rent.user.impl.jpa.User;
@@ -26,8 +29,13 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+
+    @Value("${spring.image.backet-name}")
+    private String BUCKET_NAME;
+
     private final UserRepository userRepository;
     private final UserMappers userMapper;
+    private final MinioClient minioClient;
 
     @Override
     public void createVerify(UserCreate model) {
@@ -72,15 +80,40 @@ public class UserServiceImpl implements UserService {
     @Override
     public void userUpdate(UUID userId, UserUpdate request) {
 
-        var result = userRepository.update((rt, cu, cb) -> {
+        final var photoKey = (request.getUserPhoto() != null && !request.getUserPhoto().isEmpty())
+                ? uploadUserPhoto(userId, request.getUserPhoto())
+                : null;
 
+        final var isRemoveUserPhoto = request.getIsRemoveUserPhoto() != null && request.getIsRemoveUserPhoto()
+                ? deleteUserPhoto(userId)
+                : null;
+
+        var result = userRepository.update((rt, cu, cb) -> {
             cu.set(rt.get(User_.FIRST_NAME), request.getFirstname());
             cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
 
-            return cb.and(cb.equal(rt.get(User_.ID), userId));
+            if (photoKey != null) {
+                cu.set(rt.get(User_.PHOTO), photoKey);
+            }
+            if (isRemoveUserPhoto != null && isRemoveUserPhoto) {
+                cu.set(rt.get(User_.PHOTO), (String) null);
+            }
+
+            return cb.equal(rt.get(User_.ID), userId);
         });
 
         if (result != 1) throw new UserException.NotFound();
+    }
+
+    private String uploadUserPhoto(UUID userId, MultipartFile file) {
+        var objectKey = userId + "-photo-profile.jpeg";
+        minioClient.uploadObject(BUCKET_NAME, objectKey, file.getResource());
+        return objectKey;
+    }
+
+    private boolean deleteUserPhoto(UUID userId) {
+        minioClient.removeObject(BUCKET_NAME, userId + "-photo-profile.jpeg");
+        return true;
     }
 
     @Override
