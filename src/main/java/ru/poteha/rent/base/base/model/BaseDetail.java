@@ -29,6 +29,7 @@ public class BaseDetail {
 
     private Point point;
     private String address;
+    private String phoneNumber;
 
     private List<String> photos;
     private String description;

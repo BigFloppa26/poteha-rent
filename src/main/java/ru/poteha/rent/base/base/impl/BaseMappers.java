@@ -56,6 +56,7 @@ public class BaseMappers implements BaseMapper {
         target.setFavorites(model.getFavorites() != null ? model.getFavorites() : Collections.emptySet());
         target.setMessages(model.getMessages() != null ? model.getMessages() : Collections.emptySet());
         target.setPhotos(model.getPhotos() != null ? model.getPhotos() : Collections.emptyList());
+        target.setPhoneNumber(model.getPhoneNumber() != null ? model.getPhoneNumber() : null);
 
         target.setId(model.getId());
         target.setCreated(model.getCreated());

@@ -1,9 +1,7 @@
 package ru.poteha.rent.base.base;
 
-import ru.poteha.rent.base.base.model.BaseCreate;
-import ru.poteha.rent.base.base.model.BaseDetail;
-import ru.poteha.rent.base.base.model.BaseSearch;
-import ru.poteha.rent.base.base.model.BaseShort;
+import ru.poteha.rent.base.base.model.*;
+import ru.poteha.rent.base.base.model.BaseModify.BaseUpdate;
 import ru.poteha.rent.user.model.Role;
 
 import java.util.List;
@@ -15,4 +13,6 @@ public interface BaseService {
     List<BaseShort> findBasesBySearch(BaseSearch search);
 
     BaseDetail searchBaseById(UUID baseId, List<Role> roles);
+
+    void updateBase(UUID baseId, BaseUpdate request);
 }

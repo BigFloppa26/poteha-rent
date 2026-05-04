@@ -59,6 +59,7 @@ public class Base {
     @JdbcTypeCode(SqlTypes.GEOMETRY)
     private Point<G2D> point;
     private String address;
+    private String phoneNumber;
 
     @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> photos;

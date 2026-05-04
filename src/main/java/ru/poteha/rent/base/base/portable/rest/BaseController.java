@@ -7,10 +7,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.poteha.rent.base.base.BaseService;
-import ru.poteha.rent.base.base.model.BaseCreate;
-import ru.poteha.rent.base.base.model.BaseDetail;
-import ru.poteha.rent.base.base.model.BaseSearch;
-import ru.poteha.rent.base.base.model.BaseShort;
+import ru.poteha.rent.base.base.model.*;
+import ru.poteha.rent.base.base.model.BaseModify.BaseUpdate;
 import ru.poteha.rent.context.web.annotation.ApiOperation;
 import ru.poteha.rent.context.web.annotation.AuthenticationRoles;
 import ru.poteha.rent.user.model.Role;
@@ -54,5 +52,16 @@ public class BaseController {
     )
     BaseDetail searchBase(@PathVariable UUID baseId, @AuthenticationRoles List<Role> roles) {
         return baseService.searchBaseById(baseId, roles);
+    }
+
+    @ApiOperation(
+            path = "/{baseId}",
+            method = RequestMethod.PUT,
+            description = "Обновление базы",
+            tags = "Лодочная база",
+            authorize = "hasAuthority('OWNER')"
+    )
+    void updateBase(@PathVariable UUID baseId, @RequestBody @Valid BaseUpdate request) {
+        baseService.updateBase(baseId, request);
     }
 }

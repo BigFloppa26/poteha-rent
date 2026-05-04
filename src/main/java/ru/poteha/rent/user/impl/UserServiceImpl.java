@@ -74,7 +74,10 @@ public class UserServiceImpl implements UserService {
 
         var result = userRepository.update((rt, cu, cb) -> {
 
-            cu.set(rt.get(User_.FIRST_NAME), request.getFirstname());
+                if (request.getFirstname() != null && !request.getFirstname().isBlank()) {
+                    cu.set(rt.get(User_.FIRST_NAME), request.getFirstname());
+                }
+
             cu.set(rt.get(User_.MODIFIED), LocalDateTime.now());
 
             return cb.and(cb.equal(rt.get(User_.ID), userId));

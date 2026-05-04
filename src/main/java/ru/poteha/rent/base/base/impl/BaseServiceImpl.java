@@ -15,6 +15,7 @@ import ru.poteha.rent.base.base.impl.jpa.Base_;
 import ru.poteha.rent.base.base.impl.jpa.Rating_;
 import ru.poteha.rent.base.base.impl.jpa.WorkHours_;
 import ru.poteha.rent.base.base.model.*;
+import ru.poteha.rent.base.base.model.BaseModify.BaseUpdate;
 import ru.poteha.rent.user.model.Role;
 
 import java.time.DayOfWeek;
@@ -116,6 +117,20 @@ public class BaseServiceImpl implements BaseService {
         }
         return baseMapper.toDetail(base);
     }
+
+    @Override
+    public void updateBase(UUID baseId, BaseUpdate request) {
+        var result = baseRepository.update((rt, cu, cb) -> {
+
+            if (request.getPhoneNumber() != null && !request.getPhoneNumber().isBlank()) {
+                cu.set(rt.get(Base_.PHONE_NUMBER), request.getPhoneNumber());
+            }
+
+            return cb.equal(rt.get(Base_.ID), baseId);
+        });
+        if (result != 1) throw new BaseException.NotFound();
+    }
+
 
     private Path<LocalTime> getDayField(DayOfWeek day, Root<Base> rt) {
         return switch (day) {
