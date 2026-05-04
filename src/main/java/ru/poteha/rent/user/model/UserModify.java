@@ -29,6 +29,6 @@ public class UserModify {
     public static class UserUpdate {
         private String firstname;
         private Boolean isRemoveUserPhoto;
-        private MultipartFile userPhoto;
+        private byte[] userPhoto;
     }
 }

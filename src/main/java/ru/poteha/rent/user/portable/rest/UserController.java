@@ -168,17 +168,25 @@ public class UserController {
 
     @ApiOperation(
             path = "/{userId}",
-            method = RequestMethod.PATCH,
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            method = RequestMethod.PUT,
             description = "Изменение пользователя",
             tags = "Пользователи"
     )
     void updateUser(@PathVariable UUID userId,
-                    @RequestPart("data") @Valid UserUpdate request,
-                    @RequestPart(value = "userPhoto", required = false) MultipartFile userPhoto) {
-        if (userPhoto != null && !userPhoto.isEmpty()) {
-            request.setUserPhoto(userPhoto);
-        }
+                    @RequestBody @Valid UserUpdate request) {
         userService.userUpdate(userId, request);
+    }
+
+    @ApiOperation(
+            path = "/{userId}/upload",
+            method = RequestMethod.PUT,
+            consumes = MediaType.IMAGE_JPEG_VALUE,
+            description = "Загрузка фото пользователя",
+            tags = "Пользователи"
+    )
+    void uploadUserPhoto(@PathVariable UUID userId, @RequestBody byte[] imageData) {
+        var userUpdate = new UserUpdate();
+        userUpdate.setUserPhoto(imageData);
+        userService.userUpdate(userId, userUpdate);
     }
 }
