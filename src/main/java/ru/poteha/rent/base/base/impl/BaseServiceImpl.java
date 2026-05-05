@@ -3,6 +3,10 @@ package ru.poteha.rent.base.base.impl;
 import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.geolatte.geom.G2D;
+import org.geolatte.geom.Point;
+import org.geolatte.geom.Positions;
+import org.geolatte.geom.crs.CoordinateReferenceSystems;
 import org.hibernate.spatial.CommonSpatialFunction;
 import org.springframework.data.geo.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -125,6 +129,24 @@ public class BaseServiceImpl implements BaseService {
             if (request.getPhoneNumber() != null && !request.getPhoneNumber().isBlank()) {
                 cu.set(rt.get(Base_.PHONE_NUMBER), request.getPhoneNumber());
             }
+            if (request.getName() != null && !request.getName().isBlank()) {
+                cu.set(rt.get(Base_.NAME), request.getName());
+            }
+            if (request.getDescription() != null && !request.getDescription().isBlank()) {
+                cu.set(rt.get(Base_.DESCRIPTION), request.getDescription());
+            }
+            if (request.getLongitude() != null && request.getLatitude() != null) {
+                cu.set(rt.get(Base_.POINT), new Point<>(
+                        Positions.mkPosition(G2D.class, request.getLongitude(), request.getLatitude()),
+                        CoordinateReferenceSystems.WGS84));
+            }
+            Optional.ofNullable(request.getMonday()).ifPresent(value -> cu.set(rt.get(Base_.MONDAY), value));
+            Optional.ofNullable(request.getTuesday()).ifPresent(value -> cu.set(rt.get(Base_.TUESDAY), value));
+            Optional.ofNullable(request.getWednesday()).ifPresent(value -> cu.set(rt.get(Base_.WEDNESDAY), value));
+            Optional.ofNullable(request.getThursday()).ifPresent(value -> cu.set(rt.get(Base_.THURSDAY), value));
+            Optional.ofNullable(request.getFriday()).ifPresent(value -> cu.set(rt.get(Base_.FRIDAY), value));
+            Optional.ofNullable(request.getSaturday()).ifPresent(value -> cu.set(rt.get(Base_.SATURDAY), value));
+            Optional.ofNullable(request.getSunday()).ifPresent(value -> cu.set(rt.get(Base_.SUNDAY), value));
 
             return cb.equal(rt.get(Base_.ID), baseId);
         });
