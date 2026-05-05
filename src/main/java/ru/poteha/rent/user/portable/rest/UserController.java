@@ -6,8 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ru.poteha.rent.auth.impl.jpa.Auth;
 import ru.poteha.rent.confirm.ConfirmService;
 import ru.poteha.rent.confirm.model.ConfirmCreate;
@@ -170,7 +172,21 @@ public class UserController {
             description = "Изменение пользователя",
             tags = "Пользователи"
     )
-    void updateUser(@PathVariable UUID userId, @RequestBody UserUpdate request) {
+    void updateUser(@PathVariable UUID userId,
+                    @RequestBody @Valid UserUpdate request) {
         userService.userUpdate(userId, request);
+    }
+
+    @ApiOperation(
+            path = "/{userId}/upload",
+            method = RequestMethod.PUT,
+            consumes = MediaType.IMAGE_JPEG_VALUE,
+            description = "Загрузка фото пользователя",
+            tags = "Пользователи"
+    )
+    void uploadUserPhoto(@PathVariable UUID userId, @RequestBody byte[] imageData) {
+        var userUpdate = new UserUpdate();
+        userUpdate.setUserPhoto(imageData);
+        userService.userUpdate(userId, userUpdate);
     }
 }

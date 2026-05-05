@@ -63,6 +63,9 @@ spring:
   freemarker:
     cache: true
 
+  image:
+    backet-name: ${IMAGE_BACKET_NAME}
+
 reserve:
   waitingTimeForAssessment: 7d
   status:

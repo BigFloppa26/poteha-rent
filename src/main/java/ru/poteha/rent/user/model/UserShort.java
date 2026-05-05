@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.net.URI;
 import java.util.UUID;
 
 @Setter
@@ -15,4 +16,6 @@ public class UserShort {
     protected String username;
     @Schema(description = "Имя")
     protected String firstName;
+    @Schema(description = "Фото юзера")
+    protected URI userPhoto;
 }
