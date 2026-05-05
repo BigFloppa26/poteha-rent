@@ -150,7 +150,6 @@ public class BaseServiceImpl implements BaseService {
         if (result != 1) throw new BaseException.NotFound();
     }
 
-
     private Path<LocalTime> getDayField(DayOfWeek day, Root<Base> rt) {
         return switch (day) {
             case MONDAY -> rt.get(Base_.MONDAY);
