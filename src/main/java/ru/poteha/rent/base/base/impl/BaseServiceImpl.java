@@ -124,22 +124,13 @@ public class BaseServiceImpl implements BaseService {
 
     @Override
     public void updateBase(UUID baseId, BaseUpdate request) {
+
         var result = baseRepository.update((rt, cu, cb) -> {
 
-            if (request.getPhoneNumber() != null && !request.getPhoneNumber().isBlank()) {
-                cu.set(rt.get(Base_.PHONE_NUMBER), request.getPhoneNumber());
-            }
-            if (request.getName() != null && !request.getName().isBlank()) {
-                cu.set(rt.get(Base_.NAME), request.getName());
-            }
-            if (request.getDescription() != null && !request.getDescription().isBlank()) {
-                cu.set(rt.get(Base_.DESCRIPTION), request.getDescription());
-            }
-            if (request.getLongitude() != null && request.getLatitude() != null) {
-                cu.set(rt.get(Base_.POINT), new Point<>(
-                        Positions.mkPosition(G2D.class, request.getLongitude(), request.getLatitude()),
-                        CoordinateReferenceSystems.WGS84));
-            }
+            Optional.ofNullable(request.getPhoneNumber()).ifPresent(value -> cu.set(rt.get(Base_.PHONE_NUMBER), value));
+            Optional.ofNullable(request.getName()).ifPresent(value -> cu.set(rt.get(Base_.NAME), value));
+            Optional.ofNullable(request.getDescription()).ifPresent(value -> cu.set(rt.get(Base_.DESCRIPTION), value));
+            Optional.ofNullable(request.getAddress()).ifPresent(value -> cu.set(rt.get(Base_.ADDRESS), value));
             Optional.ofNullable(request.getMonday()).ifPresent(value -> cu.set(rt.get(Base_.MONDAY), value));
             Optional.ofNullable(request.getTuesday()).ifPresent(value -> cu.set(rt.get(Base_.TUESDAY), value));
             Optional.ofNullable(request.getWednesday()).ifPresent(value -> cu.set(rt.get(Base_.WEDNESDAY), value));
@@ -147,6 +138,12 @@ public class BaseServiceImpl implements BaseService {
             Optional.ofNullable(request.getFriday()).ifPresent(value -> cu.set(rt.get(Base_.FRIDAY), value));
             Optional.ofNullable(request.getSaturday()).ifPresent(value -> cu.set(rt.get(Base_.SATURDAY), value));
             Optional.ofNullable(request.getSunday()).ifPresent(value -> cu.set(rt.get(Base_.SUNDAY), value));
+
+            if (request.getLongitude() != null && request.getLatitude() != null) {
+                cu.set(rt.get(Base_.POINT), new Point<>(
+                        Positions.mkPosition(G2D.class, request.getLongitude(), request.getLatitude()),
+                        CoordinateReferenceSystems.WGS84));
+            }
 
             return cb.equal(rt.get(Base_.ID), baseId);
         });

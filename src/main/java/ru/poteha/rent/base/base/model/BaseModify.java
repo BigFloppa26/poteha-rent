@@ -2,6 +2,7 @@ package ru.poteha.rent.base.base.model;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,10 +16,14 @@ public class BaseModify {
     @Setter
     public static class BaseUpdate {
 
+        @NotBlank
         @Pattern(regexp = "(\\+7|8)[\\s\\-]?\\(?\\d{3}\\)?[\\s\\-]?\\d{3}[\\s\\-]?\\d{2}[\\s\\-]?\\d{2}")
         private String phoneNumber;
-
+        @NotBlank
+        private String address;
+        @NotBlank
         private String description;
+        @NotBlank
         private String name;
 
         @DecimalMin("-90.0")
